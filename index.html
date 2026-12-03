@@ -1,0 +1,2705 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>بنية الـ ADN — مشروع علوم الطبيعة والحياة</title>
+    <meta
+      name="description"
+      content="موقع تعليمي تفاعلي ثلاثي الأبعاد حول التركيب الكيميائي والتنظيم البنيوي لجزيئة الـ ADN — مشروع قسم 2 رياضيات، ثانوية الأمير عبد القادر بخميس مليانة."
+    />
+    <meta property="og:title" content="بنية الـ ADN — مشروع علوم الطبيعة والحياة" />
+    <meta
+      property="og:description"
+      content="رحلة علمية تفاعلية لاكتشاف التركيب الكيميائي والتنظيم البنيوي لجزيئة الحياة."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+@layer base {
+  :root {
+    --font-display: 'Cairo', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --font-body: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    color: #0f172a;
+    background-color: #ffffff;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-sci {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
+
+/* Soft bright molecular grid background */
+.bg-molecular-grid {
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(167, 139, 250, 0.09) 0%, transparent 42%),
+    radial-gradient(circle at 50% 85%, rgba(20, 184, 166, 0.07) 0%, transparent 45%),
+    linear-gradient(to right, rgba(14, 165, 233, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 165, 233, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.glass-light {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.sci-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@19.0.1",
+          "react-dom/client": "https://esm.sh/react-dom@19.0.1/client",
+          "three": "https://esm.sh/three@0.187.0",
+          "three/addons/": "https://esm.sh/three@0.187.0/examples/jsm/",
+          "lucide-react": "https://esm.sh/lucide-react@0.546.0?external=react"
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-white text-slate-900 antialiased selection:bg-sky-100 selection:text-sky-900">
+    <div id="root"></div>
+    <script type="module">
+import React, { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { ArrowDown, Atom, BookOpen, Box, Calculator, CheckCircle2, ChevronDown, ChevronUp, Dna, FlaskConical, GraduationCap, Layers, Menu, Pause, Play, RotateCcw, Ruler, Scale, Sparkles, Users, X } from "lucide-react";
+const PROJECT_META = {
+  courseLabel: "\u0645\u0634\u0631\u0648\u0639 \u0645\u0627\u062F\u0629 \u0639\u0644\u0648\u0645 \u0627\u0644\u0637\u0628\u064A\u0639\u0629 \u0648\u0627\u0644\u062D\u064A\u0627\u0629",
+  title: "\u0628\u0646\u064A\u0629 \u0627\u0644\u0640 ADN",
+  subtitle: "\u0631\u062D\u0644\u0629 \u0639\u0644\u0645\u064A\u0629 \u0644\u0627\u0643\u062A\u0634\u0627\u0641 \u0627\u0644\u062A\u0631\u0643\u064A\u0628 \u0627\u0644\u0643\u064A\u0645\u064A\u0627\u0626\u064A \u0648\u0627\u0644\u062A\u0646\u0638\u064A\u0645 \u0627\u0644\u0628\u0646\u064A\u0648\u064A \u0644\u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u062D\u064A\u0627\u0629",
+  preparedByTitle: "\u0625\u0639\u062F\u0627\u062F \u0648\u0625\u0646\u062C\u0627\u0632",
+  teamMembers: [
+    "\u062D\u0645\u064A\u0633 \u0623\u0644\u0627\u0621",
+    "\u0628\u0648\u0644\u0641\u0631\u0627\u0642 \u0645\u0631\u064A\u0645",
+    "\u0628\u0648\u0633\u062F\u064A \u0648\u0627\u0626\u0644 \u0639\u0628\u062F \u0627\u0644\u0639\u0632\u064A\u0632",
+    "\u0643\u0631\u0641\u0627\u062D \u064A\u0648\u0646\u0633"
+  ],
+  className: "2 \u0631\u064A\u0627\u0636\u064A\u0627\u062A",
+  schoolName: "\u062B\u0627\u0646\u0648\u064A\u0629 \u0627\u0644\u0623\u0645\u064A\u0631 \u0639\u0628\u062F \u0627\u0644\u0642\u0627\u062F\u0631 \u2013 \u062E\u0645\u064A\u0633 \u0645\u0644\u064A\u0627\u0646\u0629",
+  academicYear: "2026 - 2027",
+  footerCredit: "\u0625\u0639\u062F\u0627\u062F \u062A\u0644\u0627\u0645\u064A\u0630 \u0642\u0633\u0645 2 \u0631\u064A\u0627\u0636\u064A\u0627\u062A \u2013 \u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u062F\u0631\u0627\u0633\u064A\u0629 2026/2027"
+};
+const NAV_SECTIONS = [
+  { id: "hero", label: "\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629" },
+  { id: "chemical-composition", label: "\u0627\u0644\u062A\u0631\u0643\u064A\u0628 \u0627\u0644\u0643\u064A\u0645\u064A\u0627\u0626\u064A" },
+  { id: "nitrogenous-bases", label: "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629" },
+  { id: "nucleotides", label: "\u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0627\u062A" },
+  { id: "dna-3d", label: "\u0627\u0644\u0628\u0646\u064A\u0629 \u062B\u0644\u0627\u062B\u064A\u0629 \u0627\u0644\u0623\u0628\u0639\u0627\u062F" },
+  { id: "dna-organization", label: "\u062A\u0646\u0638\u064A\u0645 ADN" }
+];
+const CANONICAL_DNA_COLORS = {
+  phosphoric: "#8B5CF6",
+  // بنفسجي - حمض الفوسفوريك
+  deoxyribose: "#3B82F6",
+  // أزرق - سكر الديوكسيريبوز
+  hydrogenBond: "#64748B",
+  // رمادي أردوازي - الروابط الهيدروجينية
+  bases: {
+    A: "#10B981",
+    // أخضر زمردي - الأدينين
+    T: "#EC4899",
+    // وردي - التايمين
+    C: "#06B6D4",
+    // فيروزي/سماوي - السيتوزين
+    G: "#F59E0B"
+    // كهرماني/ذهبي - الغوانين
+  }
+};
+const BASE_BADGE_STYLES = {
+  A: {
+    hex: CANONICAL_DNA_COLORS.bases.A,
+    bgClass: "bg-emerald-50",
+    borderClass: "border-emerald-300",
+    textClass: "text-emerald-800",
+    arabicName: "\u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646",
+    ringsLabel: "\u062D\u0644\u0642\u062A\u0627\u0646"
+  },
+  T: {
+    hex: CANONICAL_DNA_COLORS.bases.T,
+    bgClass: "bg-pink-50",
+    borderClass: "border-pink-300",
+    textClass: "text-pink-800",
+    arabicName: "\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646",
+    ringsLabel: "\u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629"
+  },
+  C: {
+    hex: CANONICAL_DNA_COLORS.bases.C,
+    bgClass: "bg-cyan-50",
+    borderClass: "border-cyan-300",
+    textClass: "text-cyan-800",
+    arabicName: "\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646",
+    ringsLabel: "\u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629"
+  },
+  G: {
+    hex: CANONICAL_DNA_COLORS.bases.G,
+    bgClass: "bg-amber-50",
+    borderClass: "border-amber-300",
+    textClass: "text-amber-800",
+    arabicName: "\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646",
+    ringsLabel: "\u062D\u0644\u0642\u062A\u0627\u0646"
+  }
+};
+const CHEMICAL_COMPONENTS = [
+  {
+    id: "phosphoric",
+    order: "01",
+    arabicName: "\u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643",
+    frenchName: "Acide phosphorique",
+    formula: "H3PO4",
+    accentHex: CANONICAL_DNA_COLORS.phosphoric,
+    bgTintClass: "bg-violet-50/70",
+    borderTintClass: "border-violet-200",
+    description: "\u0645\u0631\u0643\u0628 \u0645\u0639\u062F\u0646\u064A \u0623\u0633\u0627\u0633\u064A \u064A\u062F\u062E\u0644 \u0641\u064A \u062A\u0631\u0643\u064A\u0628 \u0643\u0644 \u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629\u060C \u0648\u064A\u0631\u062A\u0628\u0637 \u0628\u0633\u0643\u0631 \u0627\u0644\u0631\u064A\u0628\u0648\u0632 \u0645\u0646\u0642\u0648\u0635 \u0627\u0644\u0623\u0643\u0633\u062C\u064A\u0646 \u0644\u062A\u0634\u0643\u064A\u0644 \u0627\u0644\u0647\u064A\u0643\u0644 \u0627\u0644\u062E\u0627\u0631\u062C\u064A \u0644\u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0640 ADN.",
+    roleInDna: "\u064A\u0631\u0628\u0637 \u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0627\u062A \u0628\u0628\u0639\u0636\u0647\u0627 \u0639\u0644\u0649 \u0637\u0648\u0644 \u0627\u0644\u0633\u0644\u0633\u0644\u0629."
+  },
+  {
+    id: "deoxyribose",
+    order: "02",
+    arabicName: "\u0633\u0643\u0631 \u0631\u064A\u0628\u0648\u0632\u064A \u0645\u0646\u0642\u0648\u0635 \u0627\u0644\u0623\u0643\u0633\u062C\u064A\u0646",
+    frenchName: "D\xE9soxyribose",
+    accentHex: CANONICAL_DNA_COLORS.deoxyribose,
+    bgTintClass: "bg-blue-50/70",
+    borderTintClass: "border-blue-200",
+    description: "\u0633\u0643\u0631 \u062E\u0645\u0627\u0633\u064A \u0627\u0644\u0643\u0631\u0628\u0648\u0646 \u064A\u062A\u0645\u064A\u0632 \u0628\u063A\u064A\u0627\u0628 \u0630\u0631\u0629 \u0623\u0643\u0633\u062C\u064A\u0646 \u0641\u064A \u0627\u0644\u0643\u0631\u0628\u0648\u0646 \u0631\u0642\u0645 2\u060C \u0648\u0647\u0648 \u0627\u0644\u0630\u064A \u064A\u0645\u0646\u062D \u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u062D\u0645\u0636 \u0627\u0644\u0646\u0648\u0648\u064A \u0627\u0633\u0645\u0647\u0627 (\u0645\u0646\u0642\u0648\u0635 \u0627\u0644\u0623\u0643\u0633\u062C\u064A\u0646).",
+    roleInDna: "\u064A\u0634\u0643\u0644 \u0645\u0639 \u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 \u0627\u0644\u0639\u0645\u0648\u062F \u0627\u0644\u0641\u0642\u0631\u064A \u0644\u0633\u0644\u0633\u0644\u062A\u064A \u0627\u0644\u0640 ADN."
+  },
+  {
+    id: "bases",
+    order: "03",
+    arabicName: "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629",
+    frenchName: "Bases azot\xE9es",
+    accentHex: "#475569",
+    bgTintClass: "bg-slate-50/70",
+    borderTintClass: "border-slate-200",
+    description: "\u062C\u0632\u064A\u0626\u0627\u062A \u0639\u0636\u0648\u064A\u0629 \u062A\u062D\u062A\u0648\u064A \u0639\u0644\u0649 \u0627\u0644\u0622\u0632\u0648\u062A\u060C \u062A\u062A\u0648\u0632\u0639 \u0639\u0644\u0649 \u0623\u0631\u0628\u0639\u0629 \u0623\u0646\u0648\u0627\u0639 (A \u0648 T \u0648 C \u0648 G) \u0648\u062A\u0635\u0637\u0641 \u0646\u062D\u0648 \u062F\u0627\u062E\u0644 \u0627\u0644\u0644\u0648\u0644\u0628 \u0627\u0644\u0645\u0632\u062F\u0648\u062C.",
+    roleInDna: "\u062A\u0631\u062A\u0628\u0637 \u0628\u0628\u0639\u0636\u0647\u0627 \u0639\u0628\u0631 \u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629 \u0648\u0641\u0642 \u0645\u0628\u062F\u0623 \u0627\u0644\u062A\u0643\u0627\u0645\u0644."
+  }
+];
+const NITROGENOUS_BASES = [
+  {
+    code: "A",
+    arabicName: "\u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646",
+    frenchName: "Ad\xE9nine",
+    group: "purine",
+    groupArabic: "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629",
+    groupFrench: "Purines",
+    ringsCount: 2,
+    complement: "T",
+    accentHex: CANONICAL_DNA_COLORS.bases.A,
+    lightBgClass: "bg-emerald-50",
+    borderClass: "border-emerald-200",
+    textClass: "text-emerald-700",
+    summary: "\u0642\u0627\u0639\u062F\u0629 \u0622\u0632\u0648\u062A\u064A\u0629 \u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u062A\u064A\u0646\u060C \u062A\u062A\u0643\u0627\u0645\u0644 \u062F\u0627\u0626\u0645\u0627\u064B \u0645\u0639 \u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (T)."
+  },
+  {
+    code: "G",
+    arabicName: "\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646",
+    frenchName: "Guanine",
+    group: "purine",
+    groupArabic: "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629",
+    groupFrench: "Purines",
+    ringsCount: 2,
+    complement: "C",
+    accentHex: CANONICAL_DNA_COLORS.bases.G,
+    lightBgClass: "bg-amber-50",
+    borderClass: "border-amber-200",
+    textClass: "text-amber-700",
+    summary: "\u0642\u0627\u0639\u062F\u0629 \u0622\u0632\u0648\u062A\u064A\u0629 \u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u062A\u064A\u0646\u060C \u062A\u062A\u0643\u0627\u0645\u0644 \u062F\u0627\u0626\u0645\u0627\u064B \u0645\u0639 \u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (C)."
+  },
+  {
+    code: "C",
+    arabicName: "\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646",
+    frenchName: "Cytosine",
+    group: "pyrimidine",
+    groupArabic: "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629",
+    groupFrench: "Pyrimidines",
+    ringsCount: 1,
+    complement: "G",
+    accentHex: CANONICAL_DNA_COLORS.bases.C,
+    lightBgClass: "bg-cyan-50",
+    borderClass: "border-cyan-200",
+    textClass: "text-cyan-700",
+    summary: "\u0642\u0627\u0639\u062F\u0629 \u0622\u0632\u0648\u062A\u064A\u0629 \u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u062A\u062A\u0643\u0627\u0645\u0644 \u062F\u0627\u0626\u0645\u0627\u064B \u0645\u0639 \u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (G)."
+  },
+  {
+    code: "T",
+    arabicName: "\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646",
+    frenchName: "Thymine",
+    group: "pyrimidine",
+    groupArabic: "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629",
+    groupFrench: "Pyrimidines",
+    ringsCount: 1,
+    complement: "A",
+    accentHex: CANONICAL_DNA_COLORS.bases.T,
+    lightBgClass: "bg-pink-50",
+    borderClass: "border-pink-200",
+    textClass: "text-pink-700",
+    summary: "\u0642\u0627\u0639\u062F\u0629 \u0622\u0632\u0648\u062A\u064A\u0629 \u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u062A\u062A\u0643\u0627\u0645\u0644 \u062F\u0627\u0626\u0645\u0627\u064B \u0645\u0639 \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (A)."
+  }
+];
+const NUCLEOTIDES = [
+  {
+    code: "dAMP",
+    arabicName: "\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629 \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646",
+    baseCode: "A",
+    baseArabicName: "\u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646",
+    baseFrenchName: "Ad\xE9nine",
+    baseGroupArabic: "\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 (\u062D\u0644\u0642\u062A\u0627\u0646)",
+    accentHex: CANONICAL_DNA_COLORS.bases.A,
+    lightBgClass: "bg-emerald-50",
+    borderClass: "border-emerald-200",
+    description: "\u062A\u062A\u0643\u0648\u0646 \u0645\u0646 \u0627\u0631\u062A\u0628\u0627\u0637 \u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 (H3PO4) + \u0633\u0643\u0631 \u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632 + \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (A)."
+  },
+  {
+    code: "dTMP",
+    arabicName: "\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629 \u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646",
+    baseCode: "T",
+    baseArabicName: "\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646",
+    baseFrenchName: "Thymine",
+    baseGroupArabic: "\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 (\u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629)",
+    accentHex: CANONICAL_DNA_COLORS.bases.T,
+    lightBgClass: "bg-pink-50",
+    borderClass: "border-pink-200",
+    description: "\u062A\u062A\u0643\u0648\u0646 \u0645\u0646 \u0627\u0631\u062A\u0628\u0627\u0637 \u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 (H3PO4) + \u0633\u0643\u0631 \u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632 + \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (T)."
+  },
+  {
+    code: "dCMP",
+    arabicName: "\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629 \u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646",
+    baseCode: "C",
+    baseArabicName: "\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646",
+    baseFrenchName: "Cytosine",
+    baseGroupArabic: "\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 (\u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629)",
+    accentHex: CANONICAL_DNA_COLORS.bases.C,
+    lightBgClass: "bg-cyan-50",
+    borderClass: "border-cyan-200",
+    description: "\u062A\u062A\u0643\u0648\u0646 \u0645\u0646 \u0627\u0631\u062A\u0628\u0627\u0637 \u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 (H3PO4) + \u0633\u0643\u0631 \u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632 + \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (C)."
+  },
+  {
+    code: "dGMP",
+    arabicName: "\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629 \u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646",
+    baseCode: "G",
+    baseArabicName: "\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646",
+    baseFrenchName: "Guanine",
+    baseGroupArabic: "\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 (\u062D\u0644\u0642\u062A\u0627\u0646)",
+    accentHex: CANONICAL_DNA_COLORS.bases.G,
+    lightBgClass: "bg-amber-50",
+    borderClass: "border-amber-200",
+    description: "\u062A\u062A\u0643\u0648\u0646 \u0645\u0646 \u0627\u0631\u062A\u0628\u0627\u0637 \u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 (H3PO4) + \u0633\u0643\u0631 \u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632 + \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (G)."
+  }
+];
+const STRUCTURAL_MEASUREMENTS = [
+  {
+    id: "step",
+    value: "0.34",
+    unit: "nm",
+    title: "\u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064A\u0646 \u0632\u0648\u062C\u064A\u0646 \u0645\u062A\u062A\u0627\u0644\u064A\u064A\u0646 \u0645\u0646 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629",
+    meaning: "\u062A\u0645\u062B\u0644 \u0627\u0644\u0628\u0639\u062F \u0627\u0644\u0645\u0646\u062A\u0638\u0645 \u0628\u064A\u0646 \u0643\u0644 \u062F\u0631\u062C\u0629 \u0648\u0623\u062E\u0631\u0649 \u062F\u0627\u062E\u0644 \u0627\u0644\u0644\u0648\u0644\u0628 \u0627\u0644\u0645\u0632\u062F\u0648\u062C (\u0623\u064A \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064A\u0646 \u0632\u0648\u062C\u064A\u0646 \u0645\u062A\u062A\u0627\u0644\u064A\u064A\u0646 \u0645\u0646 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0627\u0644\u0645\u062A\u0643\u0627\u0645\u0644\u0629).",
+    accentHex: "#0EA5E9",
+    badgeBgClass: "bg-sky-50 text-sky-700 border-sky-200"
+  },
+  {
+    id: "turn-length",
+    value: "3.4",
+    unit: "nm",
+    title: "\u0637\u0648\u0644 \u062F\u0648\u0631\u0629 \u0643\u0627\u0645\u0644\u0629 \u0645\u0646 \u0627\u0644\u0644\u0648\u0644\u0628",
+    meaning: "\u0627\u0644\u0627\u0631\u062A\u0641\u0627\u0639 \u0627\u0644\u0630\u064A \u064A\u0642\u0637\u0639\u0647 \u0627\u0644\u0644\u0648\u0644\u0628 \u0627\u0644\u0645\u0632\u062F\u0648\u062C \u0644\u0625\u062A\u0645\u0627\u0645 \u0627\u0644\u062A\u0641\u0627\u0641 \u0643\u0627\u0645\u0644 \u0648\u0627\u062D\u062F (360\xB0)\u060C \u0648\u064A\u0633\u0627\u0648\u064A 3.4 nm (\u0646\u0627\u062A\u062C\u0629 \u0639\u0646 10 \xD7 0.34 nm).",
+    accentHex: "#14B8A6",
+    badgeBgClass: "bg-teal-50 text-teal-700 border-teal-200"
+  },
+  {
+    id: "turn-pairs",
+    value: "10",
+    unit: "\u0623\u0632\u0648\u0627\u062C \u0642\u0648\u0627\u0639\u062F",
+    title: "\u0639\u062F\u062F \u0623\u0632\u0648\u0627\u062C \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0641\u064A \u0627\u0644\u062F\u0648\u0631\u0629 \u0627\u0644\u0643\u0627\u0645\u0644\u0629",
+    meaning: "\u062A\u062D\u062A\u0648\u064A \u0643\u0644 \u062F\u0648\u0631\u0629 \u0643\u0627\u0645\u0644\u0629 \u0645\u0646 \u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0640 ADN \u0639\u0644\u0649 10 \u0623\u0632\u0648\u0627\u062C \u0645\u0646 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0627\u0644\u0645\u062A\u0642\u0627\u0628\u0644\u0629 \u0648\u0627\u0644\u0645\u0631\u062A\u0628\u0637\u0629 \u0628\u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629.",
+    accentHex: "#8B5CF6",
+    badgeBgClass: "bg-violet-50 text-violet-700 border-violet-200"
+  },
+  {
+    id: "diameter",
+    value: "2",
+    unit: "nm",
+    title: "\u0642\u0637\u0631 \u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0640 ADN",
+    meaning: "\u0627\u0644\u0642\u0637\u0631 \u0627\u0644\u062B\u0627\u0628\u062A \u0644\u0644\u0648\u0644\u0628 \u0627\u0644\u0645\u0632\u062F\u0648\u062C \u0639\u0644\u0649 \u0637\u0648\u0644 \u0627\u0644\u062C\u0632\u064A\u0626\u0629\u060C \u0648\u064A\u0646\u062A\u062C \u0639\u0646 \u0627\u0631\u062A\u0628\u0627\u0637 \u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 (\u0630\u0627\u062A \u062D\u0644\u0642\u062A\u064A\u0646) \u0628\u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 (\u0630\u0627\u062A \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629).",
+    accentHex: "#F59E0B",
+    badgeBgClass: "bg-amber-50 text-amber-800 border-amber-200"
+  }
+];
+const REPLICATION_STAGES = [
+  {
+    step: 1,
+    title: "\u0627\u0646\u0641\u0635\u0627\u0644 \u0633\u0644\u0633\u0644\u062A\u064A \u0627\u0644\u0640 ADN \u0627\u0644\u0623\u0635\u0644\u064A\u0629",
+    description: "\u062A\u0646\u0641\u0635\u0644 \u0633\u0644\u0633\u0644\u062A\u0627 \u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0640 ADN \u0627\u0644\u0623\u0635\u0644\u064A\u0629 \u0639\u0646 \u0628\u0639\u0636\u0647\u0645\u0627 \u0646\u062A\u064A\u062C\u0629 \u0627\u0646\u0643\u0633\u0627\u0631 \u0627\u0644\u0631\u0648\u0627\u0628\u0637 \u0627\u0644\u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629 \u0627\u0644\u062A\u064A \u0643\u0627\u0646\u062A \u062A\u0631\u0628\u0637 \u0628\u064A\u0646 \u0623\u0632\u0648\u0627\u062C \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0627\u0644\u0645\u062A\u0643\u0627\u0645\u0644\u0629.",
+    highlightNote: "\u0627\u0646\u0641\u062A\u0627\u062D \u0627\u0644\u0644\u0648\u0644\u0628 \u0627\u0644\u0645\u0632\u062F\u0648\u062C \u0648\u0627\u0646\u0643\u0634\u0627\u0641 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0641\u064A \u0643\u0644 \u0633\u0644\u0633\u0644\u0629."
+  },
+  {
+    step: 2,
+    title: "\u0627\u0631\u062A\u0628\u0627\u0637 \u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0627\u062A \u0627\u0644\u062D\u0631\u0629 \u0648\u0641\u0642 \u0645\u0628\u062F\u0623 \u0627\u0644\u062A\u0643\u0627\u0645\u0644",
+    description: "\u062A\u062A\u0648\u0636\u0639 \u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0627\u062A \u0627\u0644\u062D\u0631\u0629 \u0627\u0644\u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u0648\u0633\u0637 \u0623\u0645\u0627\u0645 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0645\u0643\u0634\u0648\u0641\u0629 \u0644\u0643\u0644 \u0633\u0644\u0633\u0644\u0629 \u0623\u0635\u0644\u064A\u0629 \u062D\u0633\u0628 \u0645\u0628\u062F\u0623 \u0627\u0644\u062A\u0643\u0627\u0645\u0644: \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (A) \u0623\u0645\u0627\u0645 \u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (T)\u060C \u0648\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (C) \u0623\u0645\u0627\u0645 \u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (G).",
+    highlightNote: "\u062A\u062A\u0634\u0643\u0644 \u0627\u0644\u0631\u0648\u0627\u0628\u0637 \u0627\u0644\u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629 \u0628\u064A\u0646 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0645\u062A\u0643\u0627\u0645\u0644\u0629 \u0648\u062A\u062A\u0631\u062A\u0628 \u0627\u0644\u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u062C\u062F\u064A\u062F\u0629."
+  },
+  {
+    step: 3,
+    title: "\u0627\u0644\u062D\u0635\u0648\u0644 \u0639\u0644\u0649 \u062C\u0632\u064A\u0626\u062A\u064A ADN \u0645\u062A\u0645\u0627\u062B\u0644\u062A\u064A\u0646",
+    description: "\u062A\u062A\u0634\u0643\u0644 \u0641\u064A \u0627\u0644\u0646\u0647\u0627\u064A\u0629 \u062C\u0632\u064A\u0626\u062A\u0627\u0646 \u0627\u0628\u0646\u062A\u0627\u0646 \u0645\u0646 \u0627\u0644\u0640 ADN \u0645\u062A\u0645\u0627\u062B\u0644\u062A\u0627\u0646 \u062A\u0645\u0627\u0645\u0627\u064B \u0648\u0645\u0645\u0627\u062B\u0644\u062A\u0627\u0646 \u0644\u0644\u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0623\u0635\u0644\u064A\u0629\u060C \u062D\u064A\u062B \u062A\u062D\u062A\u0641\u0638 \u0643\u0644 \u062C\u0632\u064A\u0626\u0629 \u0628\u0633\u0644\u0633\u0644\u0629 \u0623\u0635\u0644\u064A\u0629 \u0642\u062F\u064A\u0645\u0629 \u0648\u0633\u0644\u0633\u0644\u0629 \u062D\u062F\u064A\u062B\u0629 \u0627\u0644\u062A\u0631\u0643\u064A\u0628.",
+    highlightNote: "\u0643\u0644 \u062C\u0632\u064A\u0626\u0629 \u062C\u062F\u064A\u062F\u0629 \u062A\u0636\u0645 50% \u0645\u0646 \u0627\u0644\u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0623\u0635\u0644\u064A\u0629 (\u0633\u0644\u0633\u0644\u0629 \u0623\u0635\u0644\u064A\u0629 + \u0633\u0644\u0633\u0644\u0629 \u062C\u062F\u064A\u062F\u0629)."
+  }
+];
+const QUIZ_QUESTIONS = [
+  {
+    id: "q1",
+    question: "\u0645\u0627 \u0647\u064A \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0643\u064A\u0645\u064A\u0627\u0626\u064A\u0629 \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0629 \u0627\u0644\u062B\u0644\u0627\u062B\u0629 \u0644\u062C\u0632\u064A\u0626\u0629 ADN\u061F",
+    options: [
+      "\u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 (H3PO4)\u060C \u0633\u0643\u0631 \u0631\u064A\u0628\u0648\u0632\u064A \u0645\u0646\u0642\u0648\u0635 \u0627\u0644\u0623\u0643\u0633\u062C\u064A\u0646 (D\xE9soxyribose)\u060C \u0648\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629",
+      "\u0623\u062D\u0645\u0627\u0636 \u0623\u0645\u064A\u0646\u064A\u0629\u060C \u0633\u0643\u0631 \u0627\u0644\u063A\u0644\u0648\u0643\u0648\u0632\u060C \u0648\u0623\u062D\u0645\u0627\u0636 \u062F\u0647\u0646\u064A\u0629",
+      "\u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643\u060C \u0633\u0643\u0631 \u0627\u0644\u0633\u0643\u0631\u0648\u0632\u060C \u0648\u0628\u0631\u0648\u062A\u064A\u0646\u0627\u062A",
+      "\u0623\u0631\u0628\u0639\u0629 \u0623\u062D\u0645\u0627\u0636 \u0622\u0632\u0648\u062A\u064A\u0629 \u0641\u0642\u0637 \u062F\u0648\u0646 \u0633\u0643\u0631 \u0623\u0648 \u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643"
+    ],
+    correctIndex: 0,
+    explanation: "\u062A\u062A\u0643\u0648\u0646 \u062C\u0632\u064A\u0626\u0629 ADN \u0643\u064A\u0645\u064A\u0627\u0626\u064A\u0627\u064B \u0645\u0646 \u062B\u0644\u0627\u062B\u0629 \u0645\u0643\u0648\u0646\u0627\u062A \u0623\u0633\u0627\u0633\u064A\u0629 \u0647\u064A: \u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 (H3PO4)\u060C \u0648\u0633\u0643\u0631 \u0631\u064A\u0628\u0648\u0632\u064A \u0645\u0646\u0642\u0648\u0635 \u0627\u0644\u0623\u0643\u0633\u062C\u064A\u0646 (D\xE9soxyribose)\u060C \u0648\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 (Bases azot\xE9es)."
+  },
+  {
+    id: "q2",
+    question: "\u0645\u0627 \u0627\u0644\u0641\u0631\u0642 \u0627\u0644\u0628\u0646\u064A\u0648\u064A \u0628\u064A\u0646 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 \u0648\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629\u061F",
+    options: [
+      "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 (A \u0648 G) \u0630\u0627\u062A \u062D\u0644\u0642\u062A\u064A\u0646\u060C \u0628\u064A\u0646\u0645\u0627 \u0627\u0644\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 (C \u0648 T) \u0630\u0627\u062A \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629",
+      "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u0628\u064A\u0646\u0645\u0627 \u0627\u0644\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062B\u0644\u0627\u062B \u062D\u0644\u0642\u0627\u062A",
+      "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 (C \u0648 T) \u0630\u0627\u062A \u062D\u0644\u0642\u062A\u064A\u0646\u060C \u0648\u0627\u0644\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 (A \u0648 G) \u0630\u0627\u062A \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629",
+      "\u0644\u0627 \u064A\u0648\u062C\u062F \u0641\u0631\u0642 \u0641\u064A \u0639\u062F\u062F \u0627\u0644\u062D\u0644\u0642\u0627\u062A \u0628\u064A\u0646 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u062A\u064A\u0646"
+    ],
+    correctIndex: 0,
+    explanation: "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 (Purines) \u0648\u0647\u064A \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (A) \u0648\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (G) \u062A\u062A\u0643\u0648\u0646 \u0645\u0646 \u062D\u0644\u0642\u062A\u064A\u0646\u060C \u0623\u0645\u0627 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 (Pyrimidines) \u0648\u0647\u064A \u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (C) \u0648\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (T) \u0641\u062A\u062A\u0643\u0648\u0646 \u0645\u0646 \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629."
+  },
+  {
+    id: "q3",
+    question: "\u0645\u0645\u0651 \u062A\u062A\u0643\u0648\u0646 \u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629 (Nucl\xE9otide) \u0641\u064A \u062C\u0632\u064A\u0626\u0629 ADN\u061F",
+    options: [
+      "\u0645\u0646 \u0627\u0631\u062A\u0628\u0627\u0637 \u0642\u0627\u0639\u062F\u062A\u064A\u0646 \u0622\u0632\u0648\u062A\u064A\u062A\u064A\u0646 \u0645\u0639\u0627\u064B \u0641\u0642\u0637",
+      "\u0645\u0646 \u0627\u0631\u062A\u0628\u0627\u0637 \u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 + \u0633\u0643\u0631 \u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632 + \u0642\u0627\u0639\u062F\u0629 \u0622\u0632\u0648\u062A\u064A\u0629",
+      "\u0645\u0646 \u0627\u0631\u062A\u0628\u0627\u0637 \u0633\u0643\u0631 \u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632 \u0645\u0639 \u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 \u062F\u0648\u0646 \u0642\u0627\u0639\u062F\u0629 \u0622\u0632\u0648\u062A\u064A\u0629",
+      "\u0645\u0646 \u0633\u0644\u0633\u0644\u0629 \u0643\u0627\u0645\u0644\u0629 \u062A\u0636\u0645 10 \u0623\u0632\u0648\u0627\u062C \u0642\u0648\u0627\u0639\u062F"
+    ],
+    correctIndex: 1,
+    explanation: "\u062A\u062A\u0643\u0648\u0646 \u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629 \u0645\u0646 \u0627\u0631\u062A\u0628\u0627\u0637 \u062B\u0644\u0627\u062B\u0629 \u0639\u0646\u0627\u0635\u0631 \u0647\u064A: \u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 (H3PO4)\u060C \u0648\u0633\u0643\u0631 \u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632\u060C \u0648\u0642\u0627\u0639\u062F\u0629 \u0622\u0632\u0648\u062A\u064A\u0629 \u0648\u0627\u062D\u062F\u0629 (\u0641\u062A\u0646\u062A\u062C dAMP \u0623\u0648 dTMP \u0623\u0648 dCMP \u0623\u0648 dGMP)."
+  },
+  {
+    id: "q4",
+    question: "\u0645\u0627 \u0647\u064A \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0627\u0644\u0645\u062A\u0643\u0627\u0645\u0644\u0629 \u0641\u064A \u062C\u0632\u064A\u0626\u0629 ADN\u061F",
+    options: [
+      "\u064A\u0631\u062A\u0628\u0637 \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (A) \u0628\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (G)\u060C \u0648\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (C) \u0628\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (T)",
+      "\u064A\u0631\u062A\u0628\u0637 \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (A) \u0628\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (T)\u060C \u0648\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (C) \u0628\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (G)",
+      "\u064A\u0631\u062A\u0628\u0637 \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (A) \u0628\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (C)\u060C \u0648\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (G) \u0628\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (T)",
+      "\u062A\u0631\u062A\u0628\u0637 \u0643\u0644 \u0642\u0627\u0639\u062F\u0629 \u0628\u0645\u062B\u064A\u0644\u062A\u0647\u0627 \u0641\u0642\u0637 (A \u0645\u0639 A \u0648 T \u0645\u0639 T)"
+    ],
+    correctIndex: 1,
+    explanation: "\u062A\u0631\u062A\u0628\u0637 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0628\u064A\u0646 \u0633\u0644\u0633\u0644\u062A\u064A \u0627\u0644\u0640 ADN \u0648\u0641\u0642 \u0645\u0628\u062F\u0623 \u0627\u0644\u062A\u0643\u0627\u0645\u0644: \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 \u0645\u0639 \u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (A = T) \u0648\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 \u0645\u0639 \u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (C = G) \u0628\u0648\u0627\u0633\u0637\u0629 \u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629\u060C \u0648\u0645\u0646\u0647 A/T = 1 \u0648 C/G = 1 \u0648 A+G = T+C."
+  },
+  {
+    id: "q5",
+    question: "\u0643\u0645 \u062A\u0628\u0644\u063A \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064A\u0646 \u0632\u0648\u062C\u064A\u0646 \u0645\u062A\u062A\u0627\u0644\u064A\u064A\u0646 \u0645\u0646 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0641\u064A \u0627\u0644\u0644\u0648\u0644\u0628 \u0627\u0644\u0645\u0632\u062F\u0648\u062C\u061F",
+    options: ["3.4 nm", "2 nm", "0.34 nm", "10 nm"],
+    correctIndex: 2,
+    explanation: "\u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0627\u0644\u0641\u0627\u0635\u0644\u0629 \u0628\u064A\u0646 \u0643\u0644 \u0632\u0648\u062C\u064A\u0646 \u0645\u062A\u062A\u0627\u0644\u064A\u064A\u0646 \u0645\u0646 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u062A\u0633\u0627\u0648\u064A 0.34 nm."
+  },
+  {
+    id: "q6",
+    question: "\u0643\u0645 \u0639\u062F\u062F \u0623\u0632\u0648\u0627\u062C \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0641\u064A \u062F\u0648\u0631\u0629 \u0643\u0627\u0645\u0644\u0629 \u0648\u0627\u062D\u062F\u0629 \u0645\u0646 \u0644\u0648\u0644\u0628 \u0627\u0644\u0640 ADN (\u0637\u0648\u0644\u0647\u0627 3.4 nm)\u061F",
+    options: ["5 \u0623\u0632\u0648\u0627\u062C", "10 \u0623\u0632\u0648\u0627\u062C", "20 \u0632\u0648\u062C\u0627\u064B", "34 \u0632\u0648\u062C\u0627\u064B"],
+    correctIndex: 1,
+    explanation: "\u062A\u062D\u062A\u0648\u064A \u0643\u0644 \u062F\u0648\u0631\u0629 \u0643\u0627\u0645\u0644\u0629 \u0645\u0646 \u0644\u0648\u0644\u0628 \u0627\u0644\u0640 ADN (\u0627\u0644\u062A\u064A \u064A\u0628\u0644\u063A \u0637\u0648\u0644\u0647\u0627 3.4 nm) \u0639\u0644\u0649 10 \u0623\u0632\u0648\u0627\u062C \u0645\u0646 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629."
+  },
+  {
+    id: "q7",
+    question: "\u0643\u0645 \u064A\u0628\u0644\u063A \u0642\u0637\u0631 \u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0640 ADN\u061F",
+    options: ["0.34 nm", "2 nm", "3.4 nm", "1 nm"],
+    correctIndex: 1,
+    explanation: "\u064A\u0628\u0644\u063A \u0642\u0637\u0631 \u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0640 ADN \u0642\u064A\u0645\u0629 \u062B\u0627\u0628\u062A\u0629 \u062A\u0633\u0627\u0648\u064A 2 nm \u0639\u0644\u0649 \u0637\u0648\u0644 \u0627\u0644\u0644\u0648\u0644\u0628 \u0627\u0644\u0645\u0632\u062F\u0648\u062C."
+  }
+];
+function getComplementaryBase(base) {
+  switch (base) {
+    case "A":
+      return "T";
+    case "T":
+      return "A";
+    case "C":
+      return "G";
+    case "G":
+      return "C";
+  }
+}
+function getComplementarySequence(strand) {
+  return strand.map(getComplementaryBase);
+}
+function computeBaseCountsFromPairs(pairs) {
+  const counts = { A: 0, T: 0, C: 0, G: 0 };
+  for (const [left, right] of pairs) {
+    counts[left] += 1;
+    counts[right] += 1;
+  }
+  return counts;
+}
+function validateComplementarity(counts) {
+  const purines = counts.A + counts.G;
+  const pyrimidines = counts.T + counts.C;
+  const totalBases = purines + pyrimidines;
+  const aEqualsT = counts.A === counts.T;
+  const cEqualsG = counts.C === counts.G;
+  const purinesEqualPyrimidines = purines === pyrimidines;
+  const ratioAT = counts.T > 0 ? Number((counts.A / counts.T).toFixed(2)) : null;
+  const ratioCG = counts.G > 0 ? Number((counts.C / counts.G).toFixed(2)) : null;
+  return {
+    totalBases,
+    purines,
+    pyrimidines,
+    aEqualsT,
+    cEqualsG,
+    purinesEqualPyrimidines,
+    ratioAT,
+    ratioCG,
+    isValidDoubleHelix: totalBases > 0 && aEqualsT && cEqualsG && purinesEqualPyrimidines
+  };
+}
+function calculateHelixLengthNm(basePairsCount) {
+  if (basePairsCount < 0) return 0;
+  return Number((basePairsCount * 0.34).toFixed(2));
+}
+function calculateHelixTurns(basePairsCount) {
+  if (basePairsCount < 0) return 0;
+  return Number((basePairsCount / 10).toFixed(2));
+}
+function calculateQuizScore(selectedAnswers, questions = QUIZ_QUESTIONS) {
+  let answered = 0;
+  let correct = 0;
+  for (const q of questions) {
+    const choice = selectedAnswers[q.id];
+    if (typeof choice === "number") {
+      answered += 1;
+      if (choice === q.correctIndex) {
+        correct += 1;
+      }
+    }
+  }
+  return { answered, correct, total: questions.length };
+}
+export {
+  BASE_BADGE_STYLES,
+  CANONICAL_DNA_COLORS,
+  CHEMICAL_COMPONENTS,
+  NAV_SECTIONS,
+  NITROGENOUS_BASES,
+  NUCLEOTIDES,
+  PROJECT_META,
+  QUIZ_QUESTIONS,
+  REPLICATION_STAGES,
+  STRUCTURAL_MEASUREMENTS,
+  calculateHelixLengthNm,
+  calculateHelixTurns,
+  calculateQuizScore,
+  computeBaseCountsFromPairs,
+  getComplementaryBase,
+  getComplementarySequence,
+  validateComplementarity
+};
+function PhosphoricAcidSvg() {
+  return /* @__PURE__ */ React.createElement(
+    "svg",
+    {
+      viewBox: "0 0 220 170",
+      className: "w-full h-40 select-none",
+      role: "img",
+      "aria-label": "\u0627\u0644\u0628\u0646\u064A\u0629 \u0627\u0644\u0643\u064A\u0645\u064A\u0627\u0626\u064A\u0629 \u0644\u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 H3PO4"
+    },
+    /* @__PURE__ */ React.createElement("rect", { x: "8", y: "8", width: "204", height: "154", rx: "16", fill: "#F5F3FF" }),
+    /* @__PURE__ */ React.createElement("line", { x1: "106", y1: "68", x2: "106", y2: "42", stroke: "#6D28D9", strokeWidth: "2.5" }),
+    /* @__PURE__ */ React.createElement("line", { x1: "114", y1: "68", x2: "114", y2: "42", stroke: "#6D28D9", strokeWidth: "2.5" }),
+    /* @__PURE__ */ React.createElement("line", { x1: "92", y1: "86", x2: "58", y2: "86", stroke: "#6D28D9", strokeWidth: "2.5" }),
+    /* @__PURE__ */ React.createElement("line", { x1: "128", y1: "86", x2: "162", y2: "86", stroke: "#6D28D9", strokeWidth: "2.5" }),
+    /* @__PURE__ */ React.createElement("line", { x1: "110", y1: "104", x2: "110", y2: "128", stroke: "#6D28D9", strokeWidth: "2.5" }),
+    /* @__PURE__ */ React.createElement("circle", { cx: "110", cy: "86", r: "19", fill: "#8B5CF6" }),
+    /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "110",
+        y: "92",
+        textAnchor: "middle",
+        fill: "#FFFFFF",
+        fontSize: "16",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Mono, monospace"
+      },
+      "P"
+    ),
+    /* @__PURE__ */ React.createElement("circle", { cx: "110", cy: "28", r: "13", fill: "#FFFFFF", stroke: "#8B5CF6", strokeWidth: "2" }),
+    /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "110",
+        y: "33",
+        textAnchor: "middle",
+        fill: "#5B21B6",
+        fontSize: "13",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Mono, monospace"
+      },
+      "O"
+    ),
+    /* @__PURE__ */ React.createElement("rect", { x: "20", y: "72", width: "38", height: "28", rx: "10", fill: "#FFFFFF", stroke: "#8B5CF6", strokeWidth: "2" }),
+    /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "39",
+        y: "91",
+        textAnchor: "middle",
+        fill: "#5B21B6",
+        fontSize: "12",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Mono, monospace"
+      },
+      "HO"
+    ),
+    /* @__PURE__ */ React.createElement("rect", { x: "162", y: "72", width: "38", height: "28", rx: "10", fill: "#FFFFFF", stroke: "#8B5CF6", strokeWidth: "2" }),
+    /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "181",
+        y: "91",
+        textAnchor: "middle",
+        fill: "#5B21B6",
+        fontSize: "12",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Mono, monospace"
+      },
+      "OH"
+    ),
+    /* @__PURE__ */ React.createElement("rect", { x: "91", y: "128", width: "38", height: "26", rx: "10", fill: "#FFFFFF", stroke: "#8B5CF6", strokeWidth: "2" }),
+    /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "110",
+        y: "146",
+        textAnchor: "middle",
+        fill: "#5B21B6",
+        fontSize: "12",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Mono, monospace"
+      },
+      "OH"
+    )
+  );
+}
+function DeoxyriboseSvg() {
+  return /* @__PURE__ */ React.createElement(
+    "svg",
+    {
+      viewBox: "0 0 220 170",
+      className: "w-full h-40 select-none",
+      role: "img",
+      "aria-label": "\u0627\u0644\u0628\u0646\u064A\u0629 \u0627\u0644\u0643\u064A\u0645\u064A\u0627\u0626\u064A\u0629 \u0644\u0633\u0643\u0631 \u0627\u0644\u0631\u064A\u0628\u0648\u0632 \u0645\u0646\u0642\u0648\u0635 \u0627\u0644\u0623\u0643\u0633\u062C\u064A\u0646"
+    },
+    /* @__PURE__ */ React.createElement("rect", { x: "8", y: "8", width: "204", height: "154", rx: "16", fill: "#EFF6FF" }),
+    /* @__PURE__ */ React.createElement(
+      "polygon",
+      {
+        points: "110,40 156,74 138,126 82,126 64,74",
+        fill: "#DBEAFE",
+        stroke: "#2563EB",
+        strokeWidth: "2.8",
+        strokeLinejoin: "round"
+      }
+    ),
+    /* @__PURE__ */ React.createElement("circle", { cx: "110", cy: "40", r: "13", fill: "#3B82F6" }),
+    /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "110",
+        y: "45",
+        textAnchor: "middle",
+        fill: "#FFFFFF",
+        fontSize: "13",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Mono, monospace"
+      },
+      "O"
+    ),
+    /* @__PURE__ */ React.createElement("line", { x1: "64", y1: "74", x2: "46", y2: "48", stroke: "#2563EB", strokeWidth: "2.4" }),
+    /* @__PURE__ */ React.createElement("rect", { x: "16", y: "24", width: "52", height: "24", rx: "8", fill: "#FFFFFF", stroke: "#2563EB", strokeWidth: "1.8" }),
+    /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "42",
+        y: "40",
+        textAnchor: "middle",
+        fill: "#1D4ED8",
+        fontSize: "10.5",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Mono, monospace"
+      },
+      "CH2OH"
+    ),
+    /* @__PURE__ */ React.createElement("line", { x1: "156", y1: "74", x2: "180", y2: "54", stroke: "#2563EB", strokeWidth: "2.4" }),
+    /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "188",
+        y: "50",
+        textAnchor: "middle",
+        fill: "#1D4ED8",
+        fontSize: "11",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Mono, monospace"
+      },
+      "OH"
+    ),
+    /* @__PURE__ */ React.createElement("line", { x1: "82", y1: "126", x2: "66", y2: "144", stroke: "#2563EB", strokeWidth: "2.4" }),
+    /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "56",
+        y: "153",
+        textAnchor: "middle",
+        fill: "#1D4ED8",
+        fontSize: "11",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Mono, monospace"
+      },
+      "OH"
+    ),
+    /* @__PURE__ */ React.createElement("line", { x1: "138", y1: "126", x2: "152", y2: "142", stroke: "#1D4ED8", strokeWidth: "2.4" }),
+    /* @__PURE__ */ React.createElement("rect", { x: "142", y: "136", width: "58", height: "20", rx: "8", fill: "#FFFFFF", stroke: "#3B82F6", strokeWidth: "1.6" }),
+    /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "171",
+        y: "150",
+        textAnchor: "middle",
+        fill: "#1E40AF",
+        fontSize: "10.5",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Mono, monospace"
+      },
+      "H (\u0645\u0646\u0642\u0648\u0635 O)"
+    ),
+    /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "110",
+        y: "94",
+        textAnchor: "middle",
+        fill: "#1D4ED8",
+        fontSize: "11",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Sans Arabic, sans-serif"
+      },
+      "\u0633\u0643\u0631 \u062E\u0645\u0627\u0633\u064A"
+    )
+  );
+}
+function BasesOverviewSvg() {
+  return /* @__PURE__ */ React.createElement(
+    "svg",
+    {
+      viewBox: "0 0 220 170",
+      className: "w-full h-40 select-none",
+      role: "img",
+      "aria-label": "\u062A\u0645\u062B\u064A\u0644 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0627\u0644\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 \u0648\u0627\u0644\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629"
+    },
+    /* @__PURE__ */ React.createElement("rect", { x: "8", y: "8", width: "204", height: "154", rx: "16", fill: "#F8FAFC" }),
+    /* @__PURE__ */ React.createElement("g", { transform: "translate(26, 26)" }, /* @__PURE__ */ React.createElement(
+      "polygon",
+      {
+        points: "26,0 50,14 50,42 26,56 2,42 2,14",
+        fill: "#E2E8F0",
+        stroke: "#475569",
+        strokeWidth: "2.2"
+      }
+    ), /* @__PURE__ */ React.createElement(
+      "polygon",
+      {
+        points: "50,14 74,21 74,35 50,42",
+        fill: "#CBD5E1",
+        stroke: "#475569",
+        strokeWidth: "2.2"
+      }
+    ), /* @__PURE__ */ React.createElement("circle", { cx: "24", cy: "74", r: "9", fill: "#10B981" }), /* @__PURE__ */ React.createElement("text", { x: "24", y: "78", textAnchor: "middle", fill: "#FFFFFF", fontSize: "10", fontWeight: "800", fontFamily: "IBM Plex Mono, monospace" }, "A"), /* @__PURE__ */ React.createElement("circle", { cx: "52", cy: "74", r: "9", fill: "#F59E0B" }), /* @__PURE__ */ React.createElement("text", { x: "52", y: "78", textAnchor: "middle", fill: "#FFFFFF", fontSize: "10", fontWeight: "800", fontFamily: "IBM Plex Mono, monospace" }, "G"), /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "38",
+        y: "97",
+        textAnchor: "middle",
+        fill: "#334155",
+        fontSize: "10.5",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Sans Arabic, sans-serif"
+      },
+      "\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 (\u062D\u0644\u0642\u062A\u0627\u0646)"
+    )),
+    /* @__PURE__ */ React.createElement("g", { transform: "translate(132, 26)" }, /* @__PURE__ */ React.createElement(
+      "polygon",
+      {
+        points: "26,0 50,14 50,42 26,56 2,42 2,14",
+        fill: "#E2E8F0",
+        stroke: "#475569",
+        strokeWidth: "2.2"
+      }
+    ), /* @__PURE__ */ React.createElement("circle", { cx: "14", cy: "74", r: "9", fill: "#06B6D4" }), /* @__PURE__ */ React.createElement("text", { x: "14", y: "78", textAnchor: "middle", fill: "#FFFFFF", fontSize: "10", fontWeight: "800", fontFamily: "IBM Plex Mono, monospace" }, "C"), /* @__PURE__ */ React.createElement("circle", { cx: "42", cy: "74", r: "9", fill: "#EC4899" }), /* @__PURE__ */ React.createElement("text", { x: "42", y: "78", textAnchor: "middle", fill: "#FFFFFF", fontSize: "10", fontWeight: "800", fontFamily: "IBM Plex Mono, monospace" }, "T"), /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "28",
+        y: "97",
+        textAnchor: "middle",
+        fill: "#334155",
+        fontSize: "10.5",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Sans Arabic, sans-serif"
+      },
+      "\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 (\u062D\u0644\u0642\u0629)"
+    )),
+    /* @__PURE__ */ React.createElement(
+      "text",
+      {
+        x: "110",
+        y: "146",
+        textAnchor: "middle",
+        fill: "#0F172A",
+        fontSize: "11",
+        fontWeight: "700",
+        fontFamily: "IBM Plex Sans Arabic, sans-serif"
+      },
+      "\u0627\u0644\u062A\u0643\u0627\u0645\u0644: A=T \u0648 G=C"
+    )
+  );
+}
+function NitrogenousBaseSvg({ code }) {
+  const isPurine = code === "A" || code === "G";
+  if (code === "A") {
+    return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 220 140", className: "w-full h-32 select-none", role: "img", "aria-label": "\u0627\u0644\u0628\u0646\u064A\u0629 \u0627\u0644\u0643\u064A\u0645\u064A\u0627\u0626\u064A\u0629 \u0644\u0644\u0623\u062F\u064A\u0646\u064A\u0646 A" }, /* @__PURE__ */ React.createElement("rect", { x: "6", y: "6", width: "208", height: "128", rx: "14", fill: "#ECFDF5" }), /* @__PURE__ */ React.createElement(
+      "polygon",
+      {
+        points: "72,38 102,22 132,38 132,74 102,90 72,74",
+        fill: "#D1FAE5",
+        stroke: "#059669",
+        strokeWidth: "2.4",
+        strokeLinejoin: "round"
+      }
+    ), /* @__PURE__ */ React.createElement(
+      "polygon",
+      {
+        points: "132,38 164,46 174,56 164,68 132,74",
+        fill: "#A7F3D0",
+        stroke: "#059669",
+        strokeWidth: "2.4",
+        strokeLinejoin: "round"
+      }
+    ), /* @__PURE__ */ React.createElement("line", { x1: "102", y1: "22", x2: "102", y2: "12", stroke: "#059669", strokeWidth: "2.2" }), /* @__PURE__ */ React.createElement("text", { x: "102", y: "109", textAnchor: "middle", fill: "#065F46", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Sans Arabic, sans-serif" }, "\u062D\u0644\u0642\u062A\u0627\u0646 (NH2) \xB7 Ad\xE9nine"), /* @__PURE__ */ React.createElement("text", { x: "148", y: "25", textAnchor: "middle", fill: "#059669", fontSize: "11.5", fontWeight: "700", fontFamily: "IBM Plex Mono, monospace" }, "NH2"), /* @__PURE__ */ React.createElement("text", { x: "54", y: "60", textAnchor: "middle", fill: "#047857", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Mono, monospace" }, "N"), /* @__PURE__ */ React.createElement("text", { x: "184", y: "60", textAnchor: "middle", fill: "#047857", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Mono, monospace" }, "N"));
+  }
+  if (code === "G") {
+    return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 220 140", className: "w-full h-32 select-none", role: "img", "aria-label": "\u0627\u0644\u0628\u0646\u064A\u0629 \u0627\u0644\u0643\u064A\u0645\u064A\u0627\u0626\u064A\u0629 \u0644\u0644\u063A\u0648\u0627\u0646\u064A\u0646 G" }, /* @__PURE__ */ React.createElement("rect", { x: "6", y: "6", width: "208", height: "128", rx: "14", fill: "#FFFBEB" }), /* @__PURE__ */ React.createElement(
+      "polygon",
+      {
+        points: "72,38 102,22 132,38 132,74 102,90 72,74",
+        fill: "#FEF3C7",
+        stroke: "#D97706",
+        strokeWidth: "2.4",
+        strokeLinejoin: "round"
+      }
+    ), /* @__PURE__ */ React.createElement(
+      "polygon",
+      {
+        points: "132,38 164,46 174,56 164,68 132,74",
+        fill: "#FDE68A",
+        stroke: "#D97706",
+        strokeWidth: "2.4",
+        strokeLinejoin: "round"
+      }
+    ), /* @__PURE__ */ React.createElement("text", { x: "102", y: "18", textAnchor: "middle", fill: "#B45309", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Mono, monospace" }, "=O"), /* @__PURE__ */ React.createElement("text", { x: "50", y: "88", textAnchor: "middle", fill: "#B45309", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Mono, monospace" }, "NH2"), /* @__PURE__ */ React.createElement("text", { x: "110", y: "114", textAnchor: "middle", fill: "#92400E", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Sans Arabic, sans-serif" }, "\u062D\u0644\u0642\u062A\u0627\u0646 (=O, NH2) \xB7 Guanine"));
+  }
+  if (code === "C") {
+    return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 220 140", className: "w-full h-32 select-none", role: "img", "aria-label": "\u0627\u0644\u0628\u0646\u064A\u0629 \u0627\u0644\u0643\u064A\u0645\u064A\u0627\u0626\u064A\u0629 \u0644\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 C" }, /* @__PURE__ */ React.createElement("rect", { x: "6", y: "6", width: "208", height: "128", rx: "14", fill: "#ECFEFF" }), /* @__PURE__ */ React.createElement(
+      "polygon",
+      {
+        points: "110,24 142,40 142,74 110,90 78,74 78,40",
+        fill: "#CFFAFE",
+        stroke: "#0891B2",
+        strokeWidth: "2.6",
+        strokeLinejoin: "round"
+      }
+    ), /* @__PURE__ */ React.createElement("text", { x: "156", y: "34", textAnchor: "middle", fill: "#0E7490", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Mono, monospace" }, "NH2"), /* @__PURE__ */ React.createElement("text", { x: "64", y: "84", textAnchor: "middle", fill: "#0E7490", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Mono, monospace" }, "=O"), /* @__PURE__ */ React.createElement("text", { x: "110", y: "114", textAnchor: "middle", fill: "#155E75", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Sans Arabic, sans-serif" }, "\u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629 \xB7 Cytosine"));
+  }
+  return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 220 140", className: "w-full h-32 select-none", role: "img", "aria-label": "\u0627\u0644\u0628\u0646\u064A\u0629 \u0627\u0644\u0643\u064A\u0645\u064A\u0627\u0626\u064A\u0629 \u0644\u0644\u062A\u0627\u064A\u0645\u064A\u0646 T" }, /* @__PURE__ */ React.createElement("rect", { x: "6", y: "6", width: "208", height: "128", rx: "14", fill: "#FDF2F8" }), /* @__PURE__ */ React.createElement(
+    "polygon",
+    {
+      points: "110,24 142,40 142,74 110,90 78,74 78,40",
+      fill: "#FCE7F3",
+      stroke: "#DB2777",
+      strokeWidth: "2.6",
+      strokeLinejoin: "round"
+    }
+  ), /* @__PURE__ */ React.createElement("text", { x: "160", y: "38", textAnchor: "middle", fill: "#BE185D", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Mono, monospace" }, "CH3"), /* @__PURE__ */ React.createElement("text", { x: "64", y: "38", textAnchor: "middle", fill: "#BE185D", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Mono, monospace" }, "=O"), /* @__PURE__ */ React.createElement("text", { x: "64", y: "84", textAnchor: "middle", fill: "#BE185D", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Mono, monospace" }, "=O"), /* @__PURE__ */ React.createElement("text", { x: "110", y: "114", textAnchor: "middle", fill: "#9D174D", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Sans Arabic, sans-serif" }, isPurine ? "\u062D\u0644\u0642\u062A\u0627\u0646" : "\u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629", " \xB7 Thymine"));
+}
+function NucleotideAssemblySvg({
+  baseCode,
+  nucleotideCode,
+  accentHex
+}) {
+  const isPurine = baseCode === "A" || baseCode === "G";
+  return /* @__PURE__ */ React.createElement(
+    "svg",
+    {
+      viewBox: "0 0 560 220",
+      className: "w-full h-auto max-h-[250px] select-none",
+      role: "img",
+      "aria-label": `\u0645\u0643\u0648\u0646\u0627\u062A \u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629 ${nucleotideCode}`
+    },
+    /* @__PURE__ */ React.createElement("rect", { x: "4", y: "4", width: "552", height: "212", rx: "22", fill: "#F8FBFF", stroke: "#E0F2FE", strokeWidth: "2" }),
+    /* @__PURE__ */ React.createElement("line", { x1: "154", y1: "108", x2: "218", y2: "108", stroke: "#64748B", strokeWidth: "4", strokeLinecap: "round" }),
+    /* @__PURE__ */ React.createElement("text", { x: "186", y: "95", textAnchor: "middle", fill: "#475569", fontSize: "11", fontWeight: "600", fontFamily: "IBM Plex Sans Arabic, sans-serif" }, "\u0631\u0627\u0628\u0637\u0629"),
+    /* @__PURE__ */ React.createElement("line", { x1: "336", y1: "108", x2: "394", y2: "108", stroke: "#64748B", strokeWidth: "4", strokeLinecap: "round" }),
+    /* @__PURE__ */ React.createElement("text", { x: "365", y: "95", textAnchor: "middle", fill: "#475569", fontSize: "11", fontWeight: "600", fontFamily: "IBM Plex Sans Arabic, sans-serif" }, "\u0631\u0627\u0628\u0637\u0629"),
+    /* @__PURE__ */ React.createElement("g", { transform: "translate(96, 108)" }, /* @__PURE__ */ React.createElement("circle", { cx: "0", cy: "0", r: "46", fill: "#EDE9FE", stroke: "#8B5CF6", strokeWidth: "3" }), /* @__PURE__ */ React.createElement("text", { x: "0", y: "-4", textAnchor: "middle", fill: "#5B21B6", fontSize: "16", fontWeight: "700", fontFamily: "IBM Plex Mono, monospace" }, "H3PO4"), /* @__PURE__ */ React.createElement("text", { x: "0", y: "18", textAnchor: "middle", fill: "#6D28D9", fontSize: "11.5", fontWeight: "700", fontFamily: "IBM Plex Sans Arabic, sans-serif" }, "\u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643")),
+    /* @__PURE__ */ React.createElement("g", { transform: "translate(278, 108)" }, /* @__PURE__ */ React.createElement(
+      "polygon",
+      {
+        points: "0,-54 54,-14 34,48 -34,48 -54,-14",
+        fill: "#DBEAFE",
+        stroke: "#3B82F6",
+        strokeWidth: "3",
+        strokeLinejoin: "round"
+      }
+    ), /* @__PURE__ */ React.createElement("text", { x: "0", y: "-2", textAnchor: "middle", fill: "#1E40AF", fontSize: "13.5", fontWeight: "700", fontFamily: "IBM Plex Sans Arabic, sans-serif" }, "\u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632"), /* @__PURE__ */ React.createElement("text", { x: "0", y: "18", textAnchor: "middle", fill: "#2563EB", fontSize: "11", fontWeight: "600", fontFamily: "IBM Plex Mono, monospace" }, "D\xE9soxyribose")),
+    /* @__PURE__ */ React.createElement("g", { transform: "translate(454, 108)" }, isPurine ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("rect", { x: "-56", y: "-38", width: "64", height: "76", rx: "14", fill: accentHex, fillOpacity: "0.16", stroke: accentHex, strokeWidth: "3" }), /* @__PURE__ */ React.createElement("rect", { x: "-2", y: "-30", width: "52", height: "60", rx: "14", fill: accentHex, fillOpacity: "0.24", stroke: accentHex, strokeWidth: "3" })) : /* @__PURE__ */ React.createElement("rect", { x: "-46", y: "-38", width: "92", height: "76", rx: "18", fill: accentHex, fillOpacity: "0.18", stroke: accentHex, strokeWidth: "3" }), /* @__PURE__ */ React.createElement("text", { x: "0", y: "-2", textAnchor: "middle", fill: "#0F172A", fontSize: "22", fontWeight: "800", fontFamily: "IBM Plex Mono, monospace" }, baseCode), /* @__PURE__ */ React.createElement("text", { x: "0", y: "20", textAnchor: "middle", fill: "#334155", fontSize: "11", fontWeight: "700", fontFamily: "IBM Plex Sans Arabic, sans-serif" }, isPurine ? "\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 (\u062D\u0644\u0642\u062A\u0627\u0646)" : "\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 (\u062D\u0644\u0642\u0629)")),
+    /* @__PURE__ */ React.createElement("text", { x: "280", y: "196", textAnchor: "middle", fill: "#0F172A", fontSize: "13", fontWeight: "700", fontFamily: "IBM Plex Sans Arabic, sans-serif" }, "\u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629 \u0627\u0644\u0646\u0627\u062A\u062C\u0629: ", nucleotideCode, " (\u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 + \u0633\u0643\u0631 \u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632 + \u0642\u0627\u0639\u062F\u0629 ", baseCode, ")")
+  );
+}
+export {
+  BasesOverviewSvg,
+  DeoxyriboseSvg,
+  NitrogenousBaseSvg,
+  NucleotideAssemblySvg,
+  PhosphoricAcidSvg
+};
+const DNA_PART_DETAILS = {
+  phosphate: {
+    id: "phosphate",
+    arabicTitle: "\u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643",
+    frenchTitle: "Acide phosphorique",
+    badgeColor: CANONICAL_DNA_COLORS.phosphoric,
+    formula: "H3PO4",
+    description: "\u064A\u0631\u062A\u0628\u0637 \u0628\u0633\u0643\u0631 \u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632 \u0644\u064A\u0634\u0643\u0651\u0644 \u0627\u0644\u0639\u0645\u0648\u062F \u0627\u0644\u0641\u0642\u0631\u064A \u0627\u0644\u062E\u0627\u0631\u062C\u064A \u0644\u0633\u0644\u0633\u0644\u062A\u064A \u0627\u0644\u0640 ADN\u060C \u0648\u064A\u0631\u0628\u0637 \u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0627\u062A \u0627\u0644\u0645\u062A\u062A\u0627\u0644\u064A\u0629 \u0628\u0628\u0639\u0636\u0647\u0627."
+  },
+  deoxyribose: {
+    id: "deoxyribose",
+    arabicTitle: "\u0633\u0643\u0631 \u0631\u064A\u0628\u0648\u0632\u064A \u0645\u0646\u0642\u0648\u0635 \u0627\u0644\u0623\u0643\u0633\u062C\u064A\u0646",
+    frenchTitle: "D\xE9soxyribose",
+    badgeColor: CANONICAL_DNA_COLORS.deoxyribose,
+    description: "\u0633\u0643\u0631 \u062E\u0645\u0627\u0633\u064A \u064A\u0631\u062A\u0628\u0637 \u0645\u0646 \u062C\u0647\u0629 \u0628\u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643 \u0648\u0645\u0646 \u0627\u0644\u062C\u0647\u0629 \u0627\u0644\u0645\u0642\u0627\u0628\u0644\u0629 \u0628\u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0644\u062A\u0634\u0643\u064A\u0644 \u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629."
+  },
+  "base-A": {
+    id: "base-A",
+    arabicTitle: "\u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (A)",
+    frenchTitle: "Ad\xE9nine \u2014 \u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629",
+    badgeColor: CANONICAL_DNA_COLORS.bases.A,
+    description: "\u0642\u0627\u0639\u062F\u0629 \u0622\u0632\u0648\u062A\u064A\u0629 \u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u062A\u064A\u0646\u060C \u062A\u062A\u062C\u0647 \u0646\u062D\u0648 \u062F\u0627\u062E\u0644 \u0627\u0644\u0644\u0648\u0644\u0628 \u0648\u062A\u0631\u062A\u0628\u0637 \u062D\u0635\u0631\u064A\u0627\u064B \u0628\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (T) \u0639\u0628\u0631 \u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629."
+  },
+  "base-T": {
+    id: "base-T",
+    arabicTitle: "\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (T)",
+    frenchTitle: "Thymine \u2014 \u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629",
+    badgeColor: CANONICAL_DNA_COLORS.bases.T,
+    description: "\u0642\u0627\u0639\u062F\u0629 \u0622\u0632\u0648\u062A\u064A\u0629 \u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u062A\u062A\u062C\u0647 \u0646\u062D\u0648 \u062F\u0627\u062E\u0644 \u0627\u0644\u0644\u0648\u0644\u0628 \u0648\u062A\u0631\u062A\u0628\u0637 \u062D\u0635\u0631\u064A\u0627\u064B \u0628\u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (A) \u0639\u0628\u0631 \u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629."
+  },
+  "base-C": {
+    id: "base-C",
+    arabicTitle: "\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (C)",
+    frenchTitle: "Cytosine \u2014 \u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629",
+    badgeColor: CANONICAL_DNA_COLORS.bases.C,
+    description: "\u0642\u0627\u0639\u062F\u0629 \u0622\u0632\u0648\u062A\u064A\u0629 \u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u062A\u062A\u062C\u0647 \u0646\u062D\u0648 \u062F\u0627\u062E\u0644 \u0627\u0644\u0644\u0648\u0644\u0628 \u0648\u062A\u0631\u062A\u0628\u0637 \u062D\u0635\u0631\u064A\u0627\u064B \u0628\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (G) \u0639\u0628\u0631 \u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629."
+  },
+  "base-G": {
+    id: "base-G",
+    arabicTitle: "\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (G)",
+    frenchTitle: "Guanine \u2014 \u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629",
+    badgeColor: CANONICAL_DNA_COLORS.bases.G,
+    description: "\u0642\u0627\u0639\u062F\u0629 \u0622\u0632\u0648\u062A\u064A\u0629 \u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u062A\u064A\u0646\u060C \u062A\u062A\u062C\u0647 \u0646\u062D\u0648 \u062F\u0627\u062E\u0644 \u0627\u0644\u0644\u0648\u0644\u0628 \u0648\u062A\u0631\u062A\u0628\u0637 \u062D\u0635\u0631\u064A\u0627\u064B \u0628\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (C) \u0639\u0628\u0631 \u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629."
+  },
+  "hydrogen-bond": {
+    id: "hydrogen-bond",
+    arabicTitle: "\u0627\u0644\u0631\u0648\u0627\u0628\u0637 \u0627\u0644\u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629",
+    frenchTitle: "Liaisons hydrog\xE8ne",
+    badgeColor: CANONICAL_DNA_COLORS.hydrogenBond,
+    description: "\u0631\u0648\u0627\u0628\u0637 \u0636\u0639\u064A\u0641\u0629 \u062A\u0631\u0628\u0637 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0627\u0644\u0645\u062A\u0643\u0627\u0645\u0644\u0629 (A = T \u0648 C = G) \u0628\u064A\u0646 \u0627\u0644\u0633\u0644\u0633\u0644\u062A\u064A\u0646 \u0648\u062A\u0645\u0646\u062D \u0627\u0644\u0644\u0648\u0644\u0628 \u0627\u0644\u0645\u0632\u062F\u0648\u062C \u062A\u0645\u0627\u0633\u0643\u0647\u060C \u0643\u0645\u0627 \u062A\u0646\u0643\u0633\u0631 \u0623\u062B\u0646\u0627\u0621 \u062A\u0636\u0627\u0639\u0641 \u0627\u0644\u0640 ADN."
+  }
+};
+function detectSoftwareWebGL() {
+  try {
+    const probeCanvas = document.createElement("canvas");
+    const gl = probeCanvas.getContext("webgl2") || probeCanvas.getContext("webgl");
+    if (!gl) return true;
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+    const gpu = String(gl.getParameter(param) ?? "");
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+  } catch {
+    return true;
+  }
+}
+const HELIX_SEQUENCE = [
+  { left: "A", right: "T" },
+  { left: "G", right: "C" },
+  { left: "T", right: "A" },
+  { left: "C", right: "G" },
+  { left: "A", right: "T" },
+  { left: "C", right: "G" },
+  { left: "G", right: "C" },
+  { left: "T", right: "A" },
+  { left: "A", right: "T" },
+  { left: "G", right: "C" },
+  { left: "C", right: "G" },
+  { left: "T", right: "A" }
+];
+const BASE_COLORS = CANONICAL_DNA_COLORS.bases;
+function isPurine(code) {
+  return code === "A" || code === "G";
+}
+function createBracketGroup(start, end, tickDir, tickLen, colorHex) {
+  const group = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({
+    color: colorHex,
+    roughness: 0.35,
+    metalness: 0.1,
+    emissive: colorHex,
+    emissiveIntensity: 0.18
+  });
+  const dir = new THREE.Vector3().subVectors(end, start);
+  const length = dir.length();
+  const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
+  const lineGeo = new THREE.CylinderGeometry(0.032, 0.032, length, 10);
+  const lineMesh = new THREE.Mesh(lineGeo, mat);
+  lineMesh.position.copy(mid);
+  lineMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  group.add(lineMesh);
+  const tickGeo = new THREE.CylinderGeometry(0.028, 0.028, tickLen, 10);
+  const tickQuat = new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    tickDir.clone().normalize()
+  );
+  const tickA = new THREE.Mesh(tickGeo, mat);
+  tickA.position.copy(start).addScaledVector(tickDir, tickLen * 0.5);
+  tickA.quaternion.copy(tickQuat);
+  group.add(tickA);
+  const tickB = new THREE.Mesh(tickGeo, mat);
+  tickB.position.copy(end).addScaledVector(tickDir, tickLen * 0.5);
+  tickB.quaternion.copy(tickQuat);
+  group.add(tickB);
+  const capGeo = new THREE.SphereGeometry(0.065, 12, 12);
+  const capA = new THREE.Mesh(capGeo, mat);
+  capA.position.copy(start);
+  const capB = new THREE.Mesh(capGeo, mat);
+  capB.position.copy(end);
+  group.add(capA, capB);
+  return group;
+}
+function buildDnaModel(options) {
+  const pairs = options?.pairs ?? HELIX_SEQUENCE;
+  const includeGuides = options?.includeMeasurementGuides ?? true;
+  const root = new THREE.Group();
+  const clickables = [];
+  const explodableNodes = [];
+  const geometriesToDispose = [];
+  const materialsToDispose = [];
+  const radius = 1.25;
+  const stepY = 0.425;
+  const twistPerStep = Math.PI * 2 / 10;
+  const totalHeight = (pairs.length - 1) * stepY;
+  const yOffset = -totalHeight / 2;
+  const phosphateMat = new THREE.MeshPhysicalMaterial({
+    color: CANONICAL_DNA_COLORS.phosphoric,
+    roughness: 0.25,
+    metalness: 0.15,
+    clearcoat: 0.45
+  });
+  const sugarMat = new THREE.MeshPhysicalMaterial({
+    color: CANONICAL_DNA_COLORS.deoxyribose,
+    roughness: 0.45,
+    metalness: 0.08,
+    clearcoat: 0.25
+  });
+  const backboneTubeMatA = new THREE.MeshPhysicalMaterial({
+    color: 9684477,
+    roughness: 0.35,
+    metalness: 0.1,
+    clearcoat: 0.35
+  });
+  const backboneTubeMatB = new THREE.MeshPhysicalMaterial({
+    color: 12891645,
+    roughness: 0.35,
+    metalness: 0.1,
+    clearcoat: 0.35
+  });
+  const hBondMat = new THREE.MeshStandardMaterial({
+    color: 9741240,
+    roughness: 0.4,
+    metalness: 0.2,
+    emissive: CANONICAL_DNA_COLORS.hydrogenBond,
+    emissiveIntensity: 0.15
+  });
+  const baseMaterials = {
+    A: new THREE.MeshPhysicalMaterial({
+      color: BASE_COLORS.A,
+      roughness: 0.3,
+      metalness: 0.1,
+      clearcoat: 0.3
+    }),
+    T: new THREE.MeshPhysicalMaterial({
+      color: BASE_COLORS.T,
+      roughness: 0.3,
+      metalness: 0.1,
+      clearcoat: 0.3
+    }),
+    C: new THREE.MeshPhysicalMaterial({
+      color: BASE_COLORS.C,
+      roughness: 0.3,
+      metalness: 0.1,
+      clearcoat: 0.3
+    }),
+    G: new THREE.MeshPhysicalMaterial({
+      color: BASE_COLORS.G,
+      roughness: 0.3,
+      metalness: 0.1,
+      clearcoat: 0.3
+    })
+  };
+  materialsToDispose.push(
+    phosphateMat,
+    sugarMat,
+    backboneTubeMatA,
+    backboneTubeMatB,
+    hBondMat,
+    baseMaterials.A,
+    baseMaterials.T,
+    baseMaterials.C,
+    baseMaterials.G
+  );
+  const phosphateGeo = new THREE.SphereGeometry(0.145, 20, 20);
+  const sugarGeo = new THREE.CylinderGeometry(0.135, 0.135, 0.12, 5);
+  const purinePrimaryGeo = new THREE.CapsuleGeometry(0.088, 0.46, 8, 14);
+  purinePrimaryGeo.rotateZ(Math.PI / 2);
+  const purineRingAccentGeo = new THREE.CylinderGeometry(0.115, 0.115, 0.06, 6);
+  purineRingAccentGeo.rotateX(Math.PI / 2);
+  const pyrimidineGeo = new THREE.CapsuleGeometry(0.088, 0.24, 8, 14);
+  pyrimidineGeo.rotateZ(Math.PI / 2);
+  const pyrimidineRingAccentGeo = new THREE.CylinderGeometry(0.105, 0.105, 0.06, 6);
+  pyrimidineRingAccentGeo.rotateX(Math.PI / 2);
+  const hBondBeadGeo = new THREE.SphereGeometry(0.044, 10, 10);
+  geometriesToDispose.push(
+    phosphateGeo,
+    sugarGeo,
+    purinePrimaryGeo,
+    purineRingAccentGeo,
+    pyrimidineGeo,
+    pyrimidineRingAccentGeo,
+    hBondBeadGeo
+  );
+  const strandAPoints = [];
+  const strandBPoints = [];
+  for (let i = 0; i < pairs.length; i++) {
+    const angle = i * twistPerStep;
+    const y = yOffset + i * stepY;
+    strandAPoints.push(new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius));
+    strandBPoints.push(
+      new THREE.Vector3(
+        Math.cos(angle + Math.PI) * radius,
+        y,
+        Math.sin(angle + Math.PI) * radius
+      )
+    );
+  }
+  const curveA = new THREE.CatmullRomCurve3(strandAPoints);
+  const curveB = new THREE.CatmullRomCurve3(strandBPoints);
+  const tubeGeoA = new THREE.TubeGeometry(curveA, 96, 0.062, 12, false);
+  const tubeGeoB = new THREE.TubeGeometry(curveB, 96, 0.062, 12, false);
+  geometriesToDispose.push(tubeGeoA, tubeGeoB);
+  const backboneGroupA = new THREE.Group();
+  const backboneMeshA = new THREE.Mesh(tubeGeoA, backboneTubeMatA);
+  backboneMeshA.userData = { partId: "phosphate" };
+  backboneGroupA.add(backboneMeshA);
+  const backboneGroupB = new THREE.Group();
+  const backboneMeshB = new THREE.Mesh(tubeGeoB, backboneTubeMatB);
+  backboneMeshB.userData = { partId: "phosphate" };
+  backboneGroupB.add(backboneMeshB);
+  root.add(backboneGroupA, backboneGroupB);
+  explodableNodes.push(
+    {
+      object: backboneGroupA,
+      basePos: new THREE.Vector3(0, 0, 0),
+      explodeDir: new THREE.Vector3(0.9, 0, 0.35).normalize(),
+      explodeDist: 0.72
+    },
+    {
+      object: backboneGroupB,
+      basePos: new THREE.Vector3(0, 0, 0),
+      explodeDir: new THREE.Vector3(-0.9, 0, -0.35).normalize(),
+      explodeDist: 0.72
+    }
+  );
+  const partMeshesMap = {
+    phosphate: [backboneMeshA, backboneMeshB],
+    deoxyribose: [],
+    "base-A": [],
+    "base-T": [],
+    "base-C": [],
+    "base-G": [],
+    "hydrogen-bond": []
+  };
+  for (let i = 0; i < pairs.length; i++) {
+    const pair = pairs[i];
+    const angle = i * twistPerStep;
+    const y = yOffset + i * stepY;
+    const dirA = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+    const dirB = dirA.clone().negate();
+    const phosAngleA = angle + twistPerStep * 0.45;
+    const phosPosA = new THREE.Vector3(
+      Math.cos(phosAngleA) * (radius + 0.06),
+      y + stepY * 0.45,
+      Math.sin(phosAngleA) * (radius + 0.06)
+    );
+    const phosPosB = new THREE.Vector3(
+      Math.cos(phosAngleA + Math.PI) * (radius + 0.06),
+      y + stepY * 0.45,
+      Math.sin(phosAngleA + Math.PI) * (radius + 0.06)
+    );
+    if (i < pairs.length - 1) {
+      const phosA = new THREE.Mesh(phosphateGeo, phosphateMat);
+      phosA.position.copy(phosPosA);
+      phosA.userData = { partId: "phosphate" };
+      root.add(phosA);
+      clickables.push(phosA);
+      partMeshesMap.phosphate.push(phosA);
+      explodableNodes.push({
+        object: phosA,
+        basePos: phosPosA.clone(),
+        explodeDir: new THREE.Vector3(Math.cos(phosAngleA), 0, Math.sin(phosAngleA)).normalize(),
+        explodeDist: 1.05
+      });
+      const phosB = new THREE.Mesh(phosphateGeo, phosphateMat);
+      phosB.position.copy(phosPosB);
+      phosB.userData = { partId: "phosphate" };
+      root.add(phosB);
+      clickables.push(phosB);
+      partMeshesMap.phosphate.push(phosB);
+      explodableNodes.push({
+        object: phosB,
+        basePos: phosPosB.clone(),
+        explodeDir: new THREE.Vector3(
+          Math.cos(phosAngleA + Math.PI),
+          0,
+          Math.sin(phosAngleA + Math.PI)
+        ).normalize(),
+        explodeDist: 1.05
+      });
+    }
+    const sugarPosA = dirA.clone().multiplyScalar(radius - 0.1).setY(y);
+    const sugarA = new THREE.Mesh(sugarGeo, sugarMat);
+    sugarA.position.copy(sugarPosA);
+    sugarA.rotation.x = Math.PI / 2;
+    sugarA.rotation.z = -angle;
+    sugarA.userData = { partId: "deoxyribose" };
+    root.add(sugarA);
+    clickables.push(sugarA);
+    partMeshesMap.deoxyribose.push(sugarA);
+    explodableNodes.push({
+      object: sugarA,
+      basePos: sugarPosA.clone(),
+      explodeDir: dirA.clone(),
+      explodeDist: 0.72
+    });
+    const sugarPosB = dirB.clone().multiplyScalar(radius - 0.1).setY(y);
+    const sugarB = new THREE.Mesh(sugarGeo, sugarMat);
+    sugarB.position.copy(sugarPosB);
+    sugarB.rotation.x = Math.PI / 2;
+    sugarB.rotation.z = -(angle + Math.PI);
+    sugarB.userData = { partId: "deoxyribose" };
+    root.add(sugarB);
+    clickables.push(sugarB);
+    partMeshesMap.deoxyribose.push(sugarB);
+    explodableNodes.push({
+      object: sugarB,
+      basePos: sugarPosB.clone(),
+      explodeDir: dirB.clone(),
+      explodeDist: 0.72
+    });
+    const buildBaseArm = (code, radialDir) => {
+      const purine = isPurine(code);
+      const partId = `base-${code}`;
+      const mat = baseMaterials[code];
+      const baseGroup = new THREE.Group();
+      const distFromCenter = purine ? 0.56 : 0.68;
+      const pos = radialDir.clone().multiplyScalar(distFromCenter).setY(y);
+      baseGroup.position.copy(pos);
+      baseGroup.quaternion.setFromUnitVectors(
+        new THREE.Vector3(1, 0, 0),
+        radialDir.clone().negate()
+      );
+      const mainMesh = new THREE.Mesh(purine ? purinePrimaryGeo : pyrimidineGeo, mat);
+      mainMesh.userData = { partId };
+      baseGroup.add(mainMesh);
+      clickables.push(mainMesh);
+      partMeshesMap[partId].push(mainMesh);
+      const ring1 = new THREE.Mesh(
+        purine ? purineRingAccentGeo : pyrimidineRingAccentGeo,
+        mat
+      );
+      ring1.position.set(purine ? -0.11 : 0, 0, 0);
+      ring1.userData = { partId };
+      baseGroup.add(ring1);
+      clickables.push(ring1);
+      partMeshesMap[partId].push(ring1);
+      if (purine) {
+        const ring2 = new THREE.Mesh(purineRingAccentGeo, mat);
+        ring2.position.set(0.14, 0, 0);
+        ring2.userData = { partId };
+        baseGroup.add(ring2);
+        clickables.push(ring2);
+        partMeshesMap[partId].push(ring2);
+      }
+      root.add(baseGroup);
+      explodableNodes.push({
+        object: baseGroup,
+        basePos: pos.clone(),
+        explodeDir: radialDir.clone(),
+        explodeDist: 0.34
+      });
+    };
+    buildBaseArm(pair.left, dirA);
+    buildBaseArm(pair.right, dirB);
+    const leftPurine = isPurine(pair.left);
+    const centerShift = leftPurine ? -0.11 : 0.11;
+    const bondGroup = new THREE.Group();
+    const bondCenter = dirA.clone().multiplyScalar(centerShift).setY(y);
+    bondGroup.position.copy(bondCenter);
+    bondGroup.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dirA);
+    for (let b = -1; b <= 1; b++) {
+      const bead = new THREE.Mesh(hBondBeadGeo, hBondMat);
+      bead.position.set(b * 0.095, 0, 0);
+      bead.userData = { partId: "hydrogen-bond" };
+      bondGroup.add(bead);
+      clickables.push(bead);
+      partMeshesMap["hydrogen-bond"].push(bead);
+    }
+    root.add(bondGroup);
+    explodableNodes.push({
+      object: bondGroup,
+      basePos: bondCenter.clone(),
+      explodeDir: new THREE.Vector3(0, 0, 0),
+      explodeDist: 0
+    });
+  }
+  const stepGuideGroup = createBracketGroup(
+    new THREE.Vector3(radius + 0.48, yOffset + 4 * stepY, 0),
+    new THREE.Vector3(radius + 0.48, yOffset + 5 * stepY, 0),
+    new THREE.Vector3(-1, 0, 0),
+    0.26,
+    959977
+  );
+  const turnGuideGroup = createBracketGroup(
+    new THREE.Vector3(-(radius + 0.52), yOffset, 0),
+    new THREE.Vector3(-(radius + 0.52), yOffset + 10 * stepY, 0),
+    new THREE.Vector3(1, 0, 0),
+    0.32,
+    1357990
+  );
+  const diameterGuideGroup = createBracketGroup(
+    new THREE.Vector3(-radius, yOffset - 0.45, 0),
+    new THREE.Vector3(radius, yOffset - 0.45, 0),
+    new THREE.Vector3(0, 1, 0),
+    0.28,
+    16096779
+  );
+  if (includeGuides) {
+    stepGuideGroup.visible = false;
+    turnGuideGroup.visible = false;
+    diameterGuideGroup.visible = false;
+    root.add(stepGuideGroup, turnGuideGroup, diameterGuideGroup);
+  }
+  const applyExplode = (amount) => {
+    for (const node of explodableNodes) {
+      node.object.position.copy(node.basePos).addScaledVector(node.explodeDir, node.explodeDist * amount);
+    }
+  };
+  const setHighlightPart = (part) => {
+    const allParts = Object.keys(partMeshesMap);
+    for (const key of allParts) {
+      const meshes = partMeshesMap[key];
+      const isSelected = part === key;
+      for (const mesh of meshes) {
+        const mat = mesh.material;
+        if (!mat) continue;
+        if (!part) {
+          mat.emissive.setHex(key === "hydrogen-bond" ? 6583435 : 0);
+          mat.emissiveIntensity = key === "hydrogen-bond" ? 0.15 : 0;
+        } else if (isSelected) {
+          mat.emissive.copy(mat.color);
+          mat.emissiveIntensity = 0.5;
+        } else {
+          mat.emissive.setHex(0);
+          mat.emissiveIntensity = 0;
+        }
+      }
+    }
+  };
+  const setActiveMeasurement = (id) => {
+    if (!includeGuides) return;
+    stepGuideGroup.visible = id === "step";
+    turnGuideGroup.visible = id === "turn-length" || id === "turn-pairs";
+    diameterGuideGroup.visible = id === "diameter";
+  };
+  const dispose = () => {
+    for (const geo of geometriesToDispose) geo.dispose();
+    for (const mat of materialsToDispose) mat.dispose();
+    root.traverse((obj) => {
+      if (obj.isMesh) {
+        const mesh = obj;
+        mesh.geometry?.dispose();
+        if (Array.isArray(mesh.material)) {
+          mesh.material.forEach((m) => m.dispose());
+        } else {
+          mesh.material?.dispose();
+        }
+      }
+    });
+  };
+  return {
+    root,
+    clickables,
+    measurementGroups: {
+      step: stepGuideGroup,
+      turn: turnGuideGroup,
+      diameter: diameterGuideGroup
+    },
+    applyExplode,
+    setHighlightPart,
+    setActiveMeasurement,
+    dispose
+  };
+}
+export {
+  DNA_PART_DETAILS,
+  HELIX_SEQUENCE,
+  buildDnaModel,
+  detectSoftwareWebGL
+};
+function HeroDnaCanvas() {
+  const containerRef = useRef(null);
+  const [contextLost, setContextLost] = useState(false);
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const isSoftwareGl = detectSoftwareWebGL();
+    const prefersReducedMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const width = container.clientWidth || 480;
+    const height = container.clientHeight || 480;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(16317439);
+    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+    camera.position.set(0, 0.2, 8.2);
+    camera.lookAt(0, 0, 0);
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        powerPreference: "high-performance",
+        alpha: false
+      });
+    } catch {
+      setContextLost(true);
+      return;
+    }
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height);
+    renderer.domElement.className = "w-full h-full block rounded-3xl";
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+    pmremGenerator.dispose();
+    const hemiLight = new THREE.HemisphereLight(14742270, 15984895, 0.95);
+    scene.add(hemiLight);
+    const keyLight = new THREE.DirectionalLight(16776171, 1.4);
+    keyLight.position.set(5, 7, 6);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(3718648, 0.75);
+    rimLight.position.set(-5, -3, -5);
+    scene.add(rimLight);
+    const dnaModel = buildDnaModel({ includeMeasurementGuides: false });
+    dnaModel.root.rotation.z = -0.22;
+    scene.add(dnaModel.root);
+    if (!isSoftwareGl) {
+      renderer.compile(scene, camera);
+    }
+    const onContextLost = (e) => {
+      e.preventDefault();
+      setContextLost(true);
+    };
+    const onContextRestored = () => setContextLost(false);
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
+    let isVisible = true;
+    let isDisposed = false;
+    let frameId = 0;
+    let lastTime = performance.now();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
+    const afterDraw = (cb) => {
+      const gl = renderer.getContext();
+      if (!gl || typeof gl.fenceSync !== "function") {
+        frameId = window.setTimeout(cb, 90);
+        return;
+      }
+      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      const poll = () => {
+        if (isDisposed) return;
+        const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+        if (state === gl.UNSIGNALED) {
+          frameId = window.setTimeout(poll, 8);
+        } else {
+          if (sync) gl.deleteSync(sync);
+          frameId = window.setTimeout(cb, 90);
+        }
+      };
+      frameId = window.setTimeout(poll, 8);
+    };
+    const tick = () => {
+      if (isDisposed) return;
+      const now = performance.now();
+      const dt = Math.min((now - lastTime) / 1e3, 0.1);
+      lastTime = now;
+      if (isVisible && !prefersReducedMotion) {
+        dnaModel.root.rotation.y += dt * 0.42;
+      }
+      if (isVisible) {
+        renderer.render(scene, camera);
+      }
+      if (prefersReducedMotion) return;
+      if (isSoftwareGl) {
+        afterDraw(tick);
+      } else {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+    const handleResize = () => {
+      if (!container || isDisposed) return;
+      const w = container.clientWidth || 480;
+      const h = container.clientHeight || 480;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      renderer.render(scene, camera);
+    };
+    window.addEventListener("resize", handleResize);
+    tick();
+    return () => {
+      isDisposed = true;
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+      observer.disconnect();
+      window.removeEventListener("resize", handleResize);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
+      dnaModel.dispose();
+      envTex.dispose();
+      renderer.dispose();
+    };
+  }, []);
+  if (contextLost) {
+    return /* @__PURE__ */ React.createElement("div", { className: "w-full h-full min-h-[340px] rounded-3xl bg-gradient-to-br from-sky-50 via-white to-violet-50 border border-sky-100 flex flex-col items-center justify-center p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "font-display font-bold text-slate-800 text-lg" }, "\u0645\u062C\u0633\u0645 \u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0640 ADN"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mt-2" }, "\u0644\u0648\u0644\u0628 \u0645\u0632\u062F\u0648\u062C \u0645\u0646 \u0633\u0644\u0633\u0644\u062A\u064A\u0646 \u0645\u062A\u0643\u0627\u0645\u0644\u062A\u064A\u0646"));
+  }
+  return /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      ref: containerRef,
+      "data-testid": "hero-dna-canvas",
+      "aria-label": "\u0645\u062C\u0633\u0645 \u062B\u0644\u0627\u062B\u064A \u0627\u0644\u0623\u0628\u0639\u0627\u062F \u0644\u062C\u0632\u064A\u0626\u0629 ADN \u064A\u062F\u0648\u0631 \u0628\u0628\u0637\u0621",
+      className: "w-full h-[360px] sm:h-[420px] lg:h-[460px] rounded-3xl overflow-hidden border border-sky-100 shadow-sm bg-[#f8fbff]"
+    }
+  );
+}
+export {
+  HeroDnaCanvas
+};
+const PART_BUTTONS = [
+  { id: "phosphate", label: "\u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643", color: CANONICAL_DNA_COLORS.phosphoric },
+  { id: "deoxyribose", label: "\u0633\u0643\u0631 \u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632", color: CANONICAL_DNA_COLORS.deoxyribose },
+  { id: "base-A", label: "\u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 A", color: CANONICAL_DNA_COLORS.bases.A },
+  { id: "base-T", label: "\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 T", color: CANONICAL_DNA_COLORS.bases.T },
+  { id: "base-C", label: "\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 C", color: CANONICAL_DNA_COLORS.bases.C },
+  { id: "base-G", label: "\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 G", color: CANONICAL_DNA_COLORS.bases.G },
+  { id: "hydrogen-bond", label: "\u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629", color: CANONICAL_DNA_COLORS.hydrogenBond }
+];
+function DnaExplorer3D({
+  activeMeasurementId,
+  onSelectMeasurement
+}) {
+  const mountRef = useRef(null);
+  const modelRef = useRef(null);
+  const requestRenderRef = useRef(() => {
+  });
+  const resetCameraRef = useRef(() => {
+  });
+  const [selectedPart, setSelectedPart] = useState("base-A");
+  const [explodeTarget, setExplodeTarget] = useState(0);
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [dockOpen, setDockOpen] = useState(true);
+  const [contextLost, setContextLost] = useState(false);
+  const explodeTargetRef = useRef(0);
+  const explodeCurrentRef = useRef(0);
+  const autoRotateRef = useRef(true);
+  useEffect(() => {
+    explodeTargetRef.current = explodeTarget;
+    requestRenderRef.current();
+  }, [explodeTarget]);
+  useEffect(() => {
+    autoRotateRef.current = autoRotate;
+    requestRenderRef.current();
+  }, [autoRotate]);
+  useEffect(() => {
+    modelRef.current?.setHighlightPart(selectedPart);
+    requestRenderRef.current();
+  }, [selectedPart]);
+  useEffect(() => {
+    modelRef.current?.setActiveMeasurement(activeMeasurementId);
+    requestRenderRef.current();
+  }, [activeMeasurementId]);
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+    const isSoftwareGl = detectSoftwareWebGL();
+    const width = container.clientWidth || 960;
+    const height = container.clientHeight || 580;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(16317439);
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    camera.position.set(0, 0.25, 11);
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        powerPreference: "high-performance"
+      });
+    } catch {
+      setContextLost(true);
+      return;
+    }
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height);
+    renderer.domElement.className = "w-full h-full block cursor-grab active:cursor-grabbing";
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+    pmremGenerator.dispose();
+    const hemiLight = new THREE.HemisphereLight(14742270, 15984895, 0.95);
+    scene.add(hemiLight);
+    const keyLight = new THREE.DirectionalLight(16776171, 1.35);
+    keyLight.position.set(6, 8, 7);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(10980346, 0.45);
+    fillLight.position.set(-6, 2, 4);
+    scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight(3003583, 0.65);
+    rimLight.position.set(-4, -5, -6);
+    scene.add(rimLight);
+    const model = buildDnaModel({ includeMeasurementGuides: true });
+    model.root.position.y = 0.85;
+    model.setHighlightPart("base-A");
+    scene.add(model.root);
+    modelRef.current = model;
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = !isSoftwareGl;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = true;
+    controls.enableZoom = true;
+    controls.minDistance = 4.6;
+    controls.maxDistance = 17;
+    controls.target.set(0, 0, 0);
+    if (!isSoftwareGl) {
+      renderer.compile(scene, camera);
+    }
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+    const handlePointerDown = (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    };
+    const handlePointerUp = (e) => {
+      const dx = e.clientX - pointerDownPos.x;
+      const dy = e.clientY - pointerDownPos.y;
+      if (dx * dx + dy * dy > 36) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = (e.clientX - rect.left) / rect.width * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(model.clickables, false);
+      if (hits.length > 0) {
+        const partId = hits[0].object.userData?.partId;
+        if (partId) {
+          setSelectedPart(partId);
+        }
+      }
+    };
+    renderer.domElement.addEventListener("pointerdown", handlePointerDown);
+    renderer.domElement.addEventListener("pointerup", handlePointerUp);
+    const onContextLost = (e) => {
+      e.preventDefault();
+      setContextLost(true);
+    };
+    const onContextRestored = () => setContextLost(false);
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
+    let isVisible = true;
+    let isDisposed = false;
+    let frameId = 0;
+    let renderBusy = false;
+    let renderDirty = false;
+    let lastTime = performance.now();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+        if (isVisible) requestRender();
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
+    const afterDraw = (cb) => {
+      const gl = renderer.getContext();
+      if (!gl || typeof gl.fenceSync !== "function") {
+        frameId = window.setTimeout(cb, 80);
+        return;
+      }
+      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      const poll = () => {
+        if (isDisposed) return;
+        const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+        if (state === gl.UNSIGNALED) {
+          frameId = window.setTimeout(poll, 6);
+        } else {
+          if (sync) gl.deleteSync(sync);
+          frameId = window.setTimeout(cb, 80);
+        }
+      };
+      frameId = window.setTimeout(poll, 6);
+    };
+    function requestRender() {
+      if (isDisposed) return;
+      if (renderBusy) {
+        renderDirty = true;
+        return;
+      }
+      renderBusy = true;
+      frameId = requestAnimationFrame(() => {
+        if (isDisposed) return;
+        renderDirty = false;
+        const now = performance.now();
+        const dt = Math.min((now - lastTime) / 1e3, 0.1);
+        lastTime = now;
+        const targetExplode = explodeTargetRef.current;
+        const nextExplode = THREE.MathUtils.damp(
+          explodeCurrentRef.current,
+          targetExplode,
+          7,
+          dt
+        );
+        const explodeSettled = Math.abs(nextExplode - targetExplode) < 2e-3;
+        explodeCurrentRef.current = explodeSettled ? targetExplode : nextExplode;
+        model.applyExplode(explodeCurrentRef.current);
+        if (autoRotateRef.current && isVisible) {
+          model.root.rotation.y += dt * 0.32;
+        }
+        const controlsNeedMore = controls.update();
+        if (isVisible) {
+          renderer.render(scene, camera);
+        }
+        const needsAnotherFrame = isVisible && (autoRotateRef.current || !explodeSettled || controlsNeedMore);
+        const done = () => {
+          renderBusy = false;
+          if (renderDirty || needsAnotherFrame) {
+            requestRender();
+          }
+        };
+        if (isSoftwareGl) {
+          afterDraw(done);
+        } else {
+          done();
+        }
+      });
+    }
+    requestRenderRef.current = requestRender;
+    resetCameraRef.current = () => {
+      camera.position.set(0, 0.25, 11);
+      controls.target.set(0, 0, 0);
+      model.root.rotation.set(0, 0, 0);
+      controls.update();
+      requestRender();
+    };
+    controls.addEventListener("change", requestRender);
+    const handleResize = () => {
+      if (!container || isDisposed) return;
+      const w = container.clientWidth || 960;
+      const h = container.clientHeight || 580;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      requestRender();
+    };
+    window.addEventListener("resize", handleResize);
+    requestRender();
+    return () => {
+      isDisposed = true;
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+      observer.disconnect();
+      window.removeEventListener("resize", handleResize);
+      controls.removeEventListener("change", requestRender);
+      controls.dispose();
+      renderer.domElement.removeEventListener("pointerdown", handlePointerDown);
+      renderer.domElement.removeEventListener("pointerup", handlePointerUp);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
+      model.dispose();
+      envTex.dispose();
+      renderer.dispose();
+    };
+  }, []);
+  const activePartInfo = selectedPart ? DNA_PART_DETAILS[selectedPart] : null;
+  const activeMeasurement = STRUCTURAL_MEASUREMENTS.find((m) => m.id === activeMeasurementId) ?? null;
+  return /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      className: "relative w-full h-[580px] sm:h-[640px] rounded-3xl overflow-hidden border border-sky-200/80 bg-[#f8fbff] shadow-sm",
+      "data-exploded": explodeTarget > 0 ? "true" : "false",
+      "data-selected-part": selectedPart ?? "none"
+    },
+    contextLost ? /* @__PURE__ */ React.createElement("div", { className: "w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-sky-50 to-violet-50" }, /* @__PURE__ */ React.createElement("p", { className: "font-display font-bold text-xl text-slate-900" }, "\u062A\u0639\u0630\u0631 \u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0639\u0631\u0636 \u062B\u0644\u0627\u062B\u064A \u0627\u0644\u0623\u0628\u0639\u0627\u062F \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D"), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 mt-2 max-w-md text-sm" }, "\u064A\u0631\u062C\u0649 \u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0635\u0641\u062D\u0629 \u0623\u0648 \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0645\u062A\u0635\u0641\u062D \u064A\u062F\u0639\u0645 WebGL \u0644\u0627\u0633\u062A\u0643\u0634\u0627\u0641 \u0627\u0644\u0644\u0648\u0644\u0628 \u0627\u0644\u0645\u0632\u062F\u0648\u062C \u062B\u0644\u0627\u062B\u064A \u0627\u0644\u0623\u0628\u0639\u0627\u062F.")) : /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        ref: mountRef,
+        "data-testid": "dna-3d-viewport",
+        "aria-label": "\u0627\u0644\u0645\u062C\u0633\u0645 \u0627\u0644\u062A\u0641\u0627\u0639\u0644\u064A \u062B\u0644\u0627\u062B\u064A \u0627\u0644\u0623\u0628\u0639\u0627\u062F \u0644\u062C\u0632\u064A\u0626\u0629 ADN",
+        className: "w-full h-full"
+      }
+    ),
+    activePartInfo && /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        className: "absolute top-4 right-4 z-10 max-w-[290px] sm:max-w-xs bg-white/95 border border-sky-100 rounded-2xl p-4 shadow-md",
+        "data-testid": "dna-3d-part-card"
+      },
+      /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
+        "span",
+        {
+          className: "w-3 h-3 rounded-full shrink-0",
+          style: { backgroundColor: activePartInfo.badgeColor },
+          "aria-hidden": "true"
+        }
+      ), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { className: "font-display font-bold text-slate-900 text-sm sm:text-base leading-snug" }, activePartInfo.arabicTitle), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 font-medium" }, activePartInfo.frenchTitle, activePartInfo.formula && /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci ms-1.5 text-violet-700 font-semibold" }, "(", activePartInfo.formula, ")")))), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: () => setSelectedPart(null),
+          "aria-label": "\u0625\u063A\u0644\u0627\u0642 \u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0645\u0643\u0648\u0646",
+          className: "p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+        },
+        /* @__PURE__ */ React.createElement(X, { className: "w-4 h-4" })
+      )),
+      /* @__PURE__ */ React.createElement("p", { className: "text-xs sm:text-sm text-slate-700 mt-2 leading-relaxed" }, activePartInfo.description)
+    ),
+    activeMeasurement && /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        className: "hidden sm:block absolute top-4 left-4 z-10 max-w-[260px] bg-white/95 border border-teal-200 rounded-2xl p-3.5 shadow-md",
+        "data-testid": "dna-3d-measurement-card"
+      },
+      /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci text-lg font-bold text-teal-700" }, activeMeasurement.value, " ", activeMeasurement.unit), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: () => onSelectMeasurement(null),
+          "aria-label": "\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0642\u064A\u0627\u0633",
+          className: "p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+        },
+        /* @__PURE__ */ React.createElement(X, { className: "w-3.5 h-3.5" })
+      )),
+      /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-900 mt-1" }, activeMeasurement.title),
+      /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1 leading-relaxed" }, activeMeasurement.meaning)
+    ),
+    /* @__PURE__ */ React.createElement("div", { className: "absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(920px,95%)] flex flex-col items-center" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setDockOpen((prev) => !prev),
+        "aria-expanded": dockOpen,
+        className: "mb-1.5 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-xl bg-white/95 border border-b-0 border-sky-200 text-xs font-semibold text-slate-700 hover:text-sky-700 shadow-sm transition-colors"
+      },
+      dockOpen ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(ChevronDown, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ React.createElement("span", null, "\u0625\u062E\u0641\u0627\u0621 \u0644\u0648\u062D\u0629 \u0627\u0644\u062A\u062D\u0643\u0645")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(ChevronUp, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ React.createElement("span", null, "\u0625\u0638\u0647\u0627\u0631 \u0644\u0648\u062D\u0629 \u0627\u0644\u062A\u062D\u0643\u0645"))
+    ), dockOpen && /* @__PURE__ */ React.createElement("div", { className: "w-full bg-white/95 border border-sky-200/90 rounded-2xl p-3 shadow-lg flex flex-col gap-2.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setExplodeTarget((prev) => prev > 0.5 ? 0 : 1),
+        className: `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${explodeTarget > 0.5 ? "bg-violet-600 text-white hover:bg-violet-700" : "bg-violet-50 text-violet-800 border border-violet-200 hover:bg-violet-100"}`
+      },
+      /* @__PURE__ */ React.createElement(Layers, { className: "w-3.5 h-3.5" }),
+      /* @__PURE__ */ React.createElement("span", null, explodeTarget > 0.5 ? "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u062C\u0645\u064A\u0639" : "\u0627\u0644\u062A\u0641\u0643\u064A\u0643 (Exploded View)")
+    ), /* @__PURE__ */ React.createElement("label", { className: "inline-flex items-center gap-2 px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("span", { className: "whitespace-nowrap font-medium" }, "\u0646\u0633\u0628\u0629 \u0627\u0644\u062A\u0641\u0643\u064A\u0643:"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "range",
+        min: 0,
+        max: 100,
+        value: Math.round(explodeTarget * 100),
+        onChange: (e) => setExplodeTarget(Number(e.target.value) / 100),
+        "aria-label": "\u0646\u0633\u0628\u0629 \u0627\u0644\u062A\u0641\u0643\u064A\u0643",
+        className: "w-20 sm:w-24 accent-violet-600 cursor-pointer"
+      }
+    ), /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci text-[11px] font-semibold text-violet-700 w-8 text-center" }, Math.round(explodeTarget * 100), "%")), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setAutoRotate((prev) => !prev),
+        className: `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${autoRotate ? "bg-sky-600 text-white hover:bg-sky-700" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`
+      },
+      autoRotate ? /* @__PURE__ */ React.createElement(Pause, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ React.createElement(Play, { className: "w-3.5 h-3.5" }),
+      /* @__PURE__ */ React.createElement("span", null, autoRotate ? "\u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u062F\u0648\u0631\u0627\u0646" : "\u062A\u062F\u0648\u064A\u0631 \u062A\u0644\u0642\u0627\u0626\u064A")
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => resetCameraRef.current(),
+        className: "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors whitespace-nowrap shrink-0"
+      },
+      /* @__PURE__ */ React.createElement(RotateCcw, { className: "w-3.5 h-3.5" }),
+      /* @__PURE__ */ React.createElement("span", null, "\u0625\u0639\u0627\u062F\u0629 \u0636\u0628\u0637 \u0627\u0644\u0645\u0646\u0638\u0648\u0631")
+    )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 ms-1" }, /* @__PURE__ */ React.createElement(Ruler, { className: "w-3.5 h-3.5 text-teal-600" }), /* @__PURE__ */ React.createElement("span", null, "\u0627\u0644\u0642\u064A\u0627\u0633\u0627\u062A:")), STRUCTURAL_MEASUREMENTS.map((m) => {
+      const isActive = activeMeasurementId === m.id;
+      return /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: m.id,
+          type: "button",
+          onClick: () => onSelectMeasurement(isActive ? null : m.id),
+          className: `px-2.5 py-1 rounded-lg text-xs font-mono-sci font-semibold transition-colors whitespace-nowrap shrink-0 ${isActive ? "bg-teal-600 text-white" : "bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100"}`
+        },
+        m.value,
+        " ",
+        m.id === "turn-pairs" ? "\u0623\u0632\u0648\u0627\u062C" : m.unit
+      );
+    }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100" }, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] font-semibold text-slate-500 ms-1" }, "\u0627\u062E\u062A\u0631 \u0645\u0643\u0648\u0646\u0627\u064B:"), PART_BUTTONS.map((btn) => {
+      const isSelected = selectedPart === btn.id;
+      return /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: btn.id,
+          type: "button",
+          onClick: () => setSelectedPart(isSelected ? null : btn.id),
+          className: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${isSelected ? "bg-slate-900 text-white" : "bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100"}`
+        },
+        /* @__PURE__ */ React.createElement(
+          "span",
+          {
+            className: "w-2.5 h-2.5 rounded-full shrink-0",
+            style: { backgroundColor: btn.color },
+            "aria-hidden": "true"
+          }
+        ),
+        /* @__PURE__ */ React.createElement("span", null, btn.label)
+      );
+    }))))
+  );
+}
+export {
+  DnaExplorer3D
+};
+function ChemicalAndBasesSection() {
+  const [selectedComponentId, setSelectedComponentId] = useState("phosphoric");
+  const [baseGroupFilter, setBaseGroupFilter] = useState("all");
+  const [selectedBase, setSelectedBase] = useState(NITROGENOUS_BASES[0]);
+  const filteredBases = baseGroupFilter === "all" ? NITROGENOUS_BASES : NITROGENOUS_BASES.filter((b) => b.group === baseGroupFilter);
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+    "section",
+    {
+      id: "chemical-composition",
+      className: "scroll-mt-20 py-16 sm:py-20 bg-gradient-to-b from-white via-sky-50/35 to-white border-t border-slate-100"
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl" }, /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-2 text-xs font-semibold text-sky-700 mb-2" }, /* @__PURE__ */ React.createElement(FlaskConical, { className: "w-4 h-4" }), /* @__PURE__ */ React.createElement("span", null, "\u0627\u0644\u0642\u0633\u0645 \u0627\u0644\u0623\u0648\u0644 \xB7 \u0627\u0644\u062A\u0631\u0643\u064A\u0628 \u0627\u0644\u0643\u064A\u0645\u064A\u0627\u0626\u064A")), /* @__PURE__ */ React.createElement("h2", { className: "font-display text-2xl sm:text-3xl font-extrabold text-slate-900 text-balance" }, "\u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0643\u064A\u0645\u064A\u0627\u0626\u064A\u0629 \u0644\u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0640 ", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr" }, "ADN")), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-slate-600 text-base leading-relaxed" }, "\u062A\u062A\u0643\u0648\u0646 \u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u062D\u0645\u0636 \u0627\u0644\u0646\u0648\u0648\u064A \u0627\u0644\u0631\u064A\u0628\u064A \u0645\u0646\u0642\u0648\u0635 \u0627\u0644\u0623\u0643\u0633\u062C\u064A\u0646 (", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr font-semibold" }, "ADN"), ") \u0645\u0646 \u062B\u0644\u0627\u062B\u0629 \u0645\u0643\u0648\u0646\u0627\u062A \u0643\u064A\u0645\u064A\u0627\u0626\u064A\u0629 \u0623\u0633\u0627\u0633\u064A\u0629 \u062A\u062A\u062C\u0645\u0639 \u0645\u0639\u0627\u064B \u0644\u062A\u0634\u0643\u064A\u0644 \u0648\u062D\u062F\u0627\u062A \u0628\u0646\u0627\u0626\u064A\u0629 \u0645\u062A\u0643\u0631\u0631\u0629.")), /* @__PURE__ */ React.createElement("div", { className: "mt-10 grid grid-cols-1 md:grid-cols-3 gap-6" }, CHEMICAL_COMPONENTS.map((comp) => {
+      const isSelected = selectedComponentId === comp.id;
+      return /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: comp.id,
+          type: "button",
+          onClick: () => setSelectedComponentId(comp.id),
+          className: `text-start rounded-3xl p-6 bg-white border transition-all duration-200 flex flex-col justify-between ${isSelected ? "border-sky-400 shadow-md ring-2 ring-sky-100" : "border-slate-200 hover:border-sky-200 shadow-sm"}`
+        },
+        /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci text-sm font-bold text-slate-400" }, comp.order), comp.formula && /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci text-sm font-bold text-violet-700 bg-violet-50 px-2.5 py-0.5 rounded-lg border border-violet-100" }, comp.formula)), /* @__PURE__ */ React.createElement("div", { className: "mb-4" }, comp.id === "phosphoric" && /* @__PURE__ */ React.createElement(PhosphoricAcidSvg, null), comp.id === "deoxyribose" && /* @__PURE__ */ React.createElement(DeoxyriboseSvg, null), comp.id === "bases" && /* @__PURE__ */ React.createElement(BasesOverviewSvg, null)), /* @__PURE__ */ React.createElement("h3", { className: "font-display text-lg font-bold text-slate-900" }, comp.arabicName), /* @__PURE__ */ React.createElement("p", { className: "text-xs font-medium text-slate-500 mt-0.5 sci-ltr" }, comp.frenchName), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-sm text-slate-600 leading-relaxed" }, comp.description)),
+        /* @__PURE__ */ React.createElement(
+          "div",
+          {
+            className: "mt-4 pt-3 border-t border-slate-100 text-xs font-semibold",
+            style: { color: comp.accentHex }
+          },
+          "\u0627\u0644\u062F\u0648\u0631: ",
+          comp.roleInDna
+        )
+      );
+    })))
+  ), /* @__PURE__ */ React.createElement("section", { id: "nitrogenous-bases", className: "scroll-mt-20 py-16 sm:py-20 bg-white border-t border-slate-100" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-2 text-xs font-semibold text-teal-700 mb-2" }, /* @__PURE__ */ React.createElement(Atom, { className: "w-4 h-4" }), /* @__PURE__ */ React.createElement("span", null, "\u0627\u0644\u0642\u0633\u0645 \u0627\u0644\u062B\u0627\u0646\u064A \xB7 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629")), /* @__PURE__ */ React.createElement("h2", { className: "font-display text-2xl sm:text-3xl font-extrabold text-slate-900 text-balance" }, "\u062A\u0635\u0646\u064A\u0641 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 (", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr" }, "Bases azot\xE9es"), ")"), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-slate-600 text-base leading-relaxed" }, "\u062A\u0646\u0642\u0633\u0645 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0627\u0644\u0623\u0631\u0628\u0639 \u0641\u064A \u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0640 ", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr" }, "ADN"), " \u0625\u0644\u0649 \u0645\u062C\u0645\u0648\u0639\u062A\u064A\u0646 \u062D\u0633\u0628 \u0639\u062F\u062F \u0627\u0644\u062D\u0644\u0642\u0627\u062A \u0641\u064A \u0628\u0646\u064A\u062A\u0647\u0627 \u0627\u0644\u0643\u064A\u0645\u064A\u0627\u0626\u064A\u0629: \u0642\u0648\u0627\u0639\u062F \u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u062A\u064A\u0646\u060C \u0648\u0642\u0648\u0627\u0639\u062F \u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629.")), /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      className: "inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl self-start",
+      role: "group",
+      "aria-label": "\u062A\u0635\u0641\u064A\u0629 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629"
+    },
+    /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setBaseGroupFilter("all"),
+        className: `px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${baseGroupFilter === "all" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`
+      },
+      "\u062C\u0645\u064A\u0639 \u0627\u0644\u0642\u0648\u0627\u0639\u062F (4)"
+    ),
+    /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setBaseGroupFilter("purine"),
+        className: `px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${baseGroupFilter === "purine" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`
+      },
+      "\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 (\u062D\u0644\u0642\u062A\u0627\u0646)"
+    ),
+    /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setBaseGroupFilter("pyrimidine"),
+        className: `px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${baseGroupFilter === "pyrimidine" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`
+      },
+      "\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 (\u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629)"
+    )
+  )), /* @__PURE__ */ React.createElement("div", { className: "mt-8 grid grid-cols-1 md:grid-cols-2 gap-5" }, /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl bg-slate-50/80 border border-slate-200 p-5 flex items-center justify-between gap-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "font-display font-bold text-slate-900 text-base" }, "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 (", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr" }, "Purines"), ")"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-700 mt-1.5 flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", null, "\u062A\u062A\u0645\u064A\u0632 \u0628\u0628\u0646\u064A\u0629"), /* @__PURE__ */ React.createElement("strong", null, "\u0630\u0627\u062A \u062D\u0644\u0642\u062A\u064A\u0646:"), /* @__PURE__ */ React.createElement(
+    "span",
+    {
+      className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold text-white",
+      style: { backgroundColor: BASE_BADGE_STYLES.A.hex }
+    },
+    "A \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646"
+  ), /* @__PURE__ */ React.createElement("span", null, "\u0648"), /* @__PURE__ */ React.createElement(
+    "span",
+    {
+      className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold text-white",
+      style: { backgroundColor: BASE_BADGE_STYLES.G.hex }
+    },
+    "G \u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646"
+  ))), /* @__PURE__ */ React.createElement("div", { className: "shrink-0 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700" }, "\u062D\u0644\u0642\u062A\u0627\u0646")), /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl bg-slate-50/80 border border-slate-200 p-5 flex items-center justify-between gap-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "font-display font-bold text-slate-900 text-base" }, "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 (", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr" }, "Pyrimidines"), ")"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-700 mt-1.5 flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", null, "\u062A\u062A\u0645\u064A\u0632 \u0628\u0628\u0646\u064A\u0629"), /* @__PURE__ */ React.createElement("strong", null, "\u0630\u0627\u062A \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629:"), /* @__PURE__ */ React.createElement(
+    "span",
+    {
+      className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold text-white",
+      style: { backgroundColor: BASE_BADGE_STYLES.C.hex }
+    },
+    "C \u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646"
+  ), /* @__PURE__ */ React.createElement("span", null, "\u0648"), /* @__PURE__ */ React.createElement(
+    "span",
+    {
+      className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold text-white",
+      style: { backgroundColor: BASE_BADGE_STYLES.T.hex }
+    },
+    "T \u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646"
+  ))), /* @__PURE__ */ React.createElement("div", { className: "shrink-0 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700" }, "\u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629"))), /* @__PURE__ */ React.createElement("div", { className: "mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" }, filteredBases.map((base) => {
+    const isActive = selectedBase.code === base.code;
+    const complementStyle = BASE_BADGE_STYLES[base.complement];
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: base.code,
+        type: "button",
+        onClick: () => setSelectedBase(base),
+        style: isActive ? { borderColor: base.accentHex, boxShadow: `0 0 0 3px ${base.accentHex}22` } : void 0,
+        className: `text-start rounded-3xl p-5 bg-white border transition-all duration-200 flex flex-col justify-between ${isActive ? "shadow-md" : "border-slate-200 hover:border-slate-300 shadow-sm"}`
+      },
+      /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-3" }, /* @__PURE__ */ React.createElement(
+        "span",
+        {
+          className: "font-mono-sci text-xl font-extrabold w-9 h-9 rounded-xl flex items-center justify-center text-white",
+          style: { backgroundColor: base.accentHex }
+        },
+        base.code
+      ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-slate-500" }, base.ringsCount === 2 ? "\u062D\u0644\u0642\u062A\u0627\u0646 \xB7 Purine" : "\u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629 \xB7 Pyrimidine")), /* @__PURE__ */ React.createElement(NitrogenousBaseSvg, { code: base.code }), /* @__PURE__ */ React.createElement("h4", { className: "font-display font-bold text-lg text-slate-900 mt-3" }, base.arabicName), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 font-medium sci-ltr" }, base.frenchName, " (", base.code, ")"), /* @__PURE__ */ React.createElement("p", { className: "mt-2.5 text-sm text-slate-600 leading-relaxed" }, base.summary)),
+      /* @__PURE__ */ React.createElement("div", { className: "mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-slate-700 flex items-center justify-between" }, /* @__PURE__ */ React.createElement("span", null, "\u062A\u062A\u0643\u0627\u0645\u0644 \u0645\u0639:"), /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1.5 font-mono-sci font-bold" }, /* @__PURE__ */ React.createElement(
+        "span",
+        {
+          className: "px-2 py-0.5 rounded-md text-white",
+          style: { backgroundColor: base.accentHex }
+        },
+        base.code
+      ), /* @__PURE__ */ React.createElement("span", { className: "text-slate-400" }, "="), /* @__PURE__ */ React.createElement(
+        "span",
+        {
+          className: "px-2 py-0.5 rounded-md text-white",
+          style: { backgroundColor: complementStyle.hex }
+        },
+        base.complement
+      )))
+    );
+  })))));
+}
+export {
+  ChemicalAndBasesSection
+};
+function NucleotidesSection() {
+  const [selectedNucleotide, setSelectedNucleotide] = useState(NUCLEOTIDES[0]);
+  return /* @__PURE__ */ React.createElement(
+    "section",
+    {
+      id: "nucleotides",
+      className: "scroll-mt-20 py-16 sm:py-20 bg-gradient-to-b from-white via-violet-50/30 to-white border-t border-slate-100"
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl" }, /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-2 text-xs font-semibold text-violet-700 mb-2" }, /* @__PURE__ */ React.createElement(Layers, { className: "w-4 h-4" }), /* @__PURE__ */ React.createElement("span", null, "\u0627\u0644\u0642\u0633\u0645 \u0627\u0644\u062B\u0627\u0644\u062B \xB7 \u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0627\u062A (Nucl\xE9otides)")), /* @__PURE__ */ React.createElement("h2", { className: "font-display text-2xl sm:text-3xl font-extrabold text-slate-900 text-balance" }, "\u0628\u0646\u064A\u0629 \u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629 \u0648\u0623\u0646\u0648\u0627\u0639\u0647\u0627 \u0627\u0644\u0623\u0631\u0628\u0639\u0629 \u0641\u064A \u0627\u0644\u0640 ", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr" }, "ADN")), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-slate-600 text-base leading-relaxed" }, "\u062A\u0646\u062A\u062C \u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629 \u0645\u0646 \u0627\u0631\u062A\u0628\u0627\u0637 \u062B\u0644\u0627\u062B\u0629 \u0639\u0646\u0627\u0635\u0631 \u0623\u0633\u0627\u0633\u064A\u0629 \u0647\u064A: ", /* @__PURE__ */ React.createElement("strong", null, "\u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643"), "\u060C \u0648", /* @__PURE__ */ React.createElement("strong", null, "\u0633\u0643\u0631 \u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632"), "\u060C \u0648", /* @__PURE__ */ React.createElement("strong", null, "\u0642\u0627\u0639\u062F\u0629 \u0622\u0632\u0648\u062A\u064A\u0629"), ". \u0648\u0628\u0645\u0627 \u0623\u0646 \u0647\u0646\u0627\u0643 \u0623\u0631\u0628\u0639 \u0642\u0648\u0627\u0639\u062F \u0622\u0632\u0648\u062A\u064A\u0629\u060C \u062A\u0648\u062C\u062F \u0623\u0631\u0628\u0639\u0629 \u0623\u0646\u0648\u0627\u0639 \u0645\u0646 \u0627\u0644\u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0627\u062A.")), /* @__PURE__ */ React.createElement("div", { className: "mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" }, /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-7 rounded-3xl bg-white border border-violet-200/80 p-6 shadow-sm" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3 mb-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "font-display font-bold text-lg text-slate-900" }, selectedNucleotide.arabicName, " (", /* @__PURE__ */ React.createElement(
+      "span",
+      {
+        className: "font-mono-sci",
+        style: { color: selectedNucleotide.accentHex }
+      },
+      selectedNucleotide.code
+    ), ")"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-0.5" }, "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u064A \u0646\u064A\u0648\u0643\u0644\u064A\u0648\u062A\u064A\u062F\u0629 \u0645\u0646 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0644\u0639\u0631\u0636 \u0645\u0643\u0648\u0646\u0627\u062A\u0647\u0627 \u0627\u0644\u062B\u0644\u0627\u062B\u0629 \u0641\u064A \u0627\u0644\u0645\u062E\u0637\u0637")), /* @__PURE__ */ React.createElement(
+      "span",
+      {
+        className: "font-mono-sci text-sm font-bold px-3 py-1 rounded-xl text-white",
+        style: { backgroundColor: selectedNucleotide.accentHex }
+      },
+      selectedNucleotide.code
+    )), /* @__PURE__ */ React.createElement(
+      NucleotideAssemblySvg,
+      {
+        baseCode: selectedNucleotide.baseCode,
+        nucleotideCode: selectedNucleotide.code,
+        accentHex: selectedNucleotide.accentHex
+      }
+    ), /* @__PURE__ */ React.createElement("div", { className: "mt-4 rounded-2xl bg-slate-50 border border-slate-100 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 border border-violet-200" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-violet-700" }, "1. \u062D\u0645\u0636 \u0627\u0644\u0641\u0648\u0633\u0641\u0648\u0631\u064A\u0643"), /* @__PURE__ */ React.createElement("p", { className: "font-mono-sci font-bold text-slate-900 mt-0.5" }, "H3PO4")), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 border border-blue-200" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-blue-700" }, "2. \u0627\u0644\u0633\u0643\u0631 \u0627\u0644\u062E\u0645\u0627\u0633\u064A"), /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-900 mt-0.5" }, "\u0627\u0644\u062F\u064A\u0648\u0643\u0633\u064A\u0631\u064A\u0628\u0648\u0632")), /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        className: "bg-white rounded-xl p-3 border",
+        style: { borderColor: `${selectedNucleotide.accentHex}55` }
+      },
+      /* @__PURE__ */ React.createElement(
+        "p",
+        {
+          className: "text-xs font-semibold",
+          style: { color: selectedNucleotide.accentHex }
+        },
+        "3. \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629"
+      ),
+      /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-900 mt-0.5" }, selectedNucleotide.baseArabicName, " (", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr" }, selectedNucleotide.baseCode), ")")
+    )), /* @__PURE__ */ React.createElement("p", { className: "mt-4 text-sm text-slate-700 leading-relaxed" }, selectedNucleotide.description)), /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5" }, NUCLEOTIDES.map((nuc) => {
+      const isSelected = selectedNucleotide.code === nuc.code;
+      return /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: nuc.code,
+          type: "button",
+          onClick: () => setSelectedNucleotide(nuc),
+          "aria-pressed": isSelected,
+          style: isSelected ? { borderColor: nuc.accentHex, boxShadow: `0 0 0 3px ${nuc.accentHex}22` } : void 0,
+          className: `text-start rounded-2xl p-4 bg-white border transition-all duration-200 flex items-center justify-between gap-4 ${isSelected ? "shadow-md" : "border-slate-200 hover:border-slate-300 shadow-sm"}`
+        },
+        /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3.5" }, /* @__PURE__ */ React.createElement(
+          "span",
+          {
+            className: "font-mono-sci text-sm font-bold px-3 py-2 rounded-xl text-white shrink-0",
+            style: { backgroundColor: nuc.accentHex }
+          },
+          nuc.code
+        ), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { className: "font-display font-bold text-slate-900 text-base" }, nuc.arabicName), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-0.5" }, "\u0627\u0644\u0642\u0627\u0639\u062F\u0629: ", nuc.baseArabicName, " (", nuc.baseFrenchName, ") \xB7 ", nuc.baseGroupArabic))),
+        /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci text-lg font-extrabold text-slate-400 shrink-0" }, nuc.baseCode)
+      );
+    }))))
+  );
+}
+export {
+  NucleotidesSection
+};
+const DEFAULT_STRAND = ["A", "T", "C", "G", "A", "C"];
+function OrganizationAndComplementaritySection({
+  activeMeasurementId,
+  onSelectMeasurement,
+  onJumpTo3D
+}) {
+  const [selectedPair, setSelectedPair] = useState("AT");
+  const [strand, setStrand] = useState(DEFAULT_STRAND);
+  const selectedMeasurement = STRUCTURAL_MEASUREMENTS.find((m) => m.id === activeMeasurementId) ?? STRUCTURAL_MEASUREMENTS[0];
+  const cycleBaseAt = (index) => {
+    const order = ["A", "T", "C", "G"];
+    setStrand(
+      (prev) => prev.map((base, idx) => {
+        if (idx !== index) return base;
+        return order[(order.indexOf(base) + 1) % order.length];
+      })
+    );
+  };
+  const pairs = strand.map((b) => [b, getComplementaryBase(b)]);
+  const counts = computeBaseCountsFromPairs(pairs);
+  const report = validateComplementarity(counts);
+  return /* @__PURE__ */ React.createElement(
+    "section",
+    {
+      id: "dna-organization",
+      className: "scroll-mt-20 py-16 sm:py-20 bg-gradient-to-b from-white via-teal-50/30 to-white border-t border-slate-100"
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl" }, /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-2 text-xs font-semibold text-teal-700 mb-2" }, /* @__PURE__ */ React.createElement(Ruler, { className: "w-4 h-4" }), /* @__PURE__ */ React.createElement("span", null, "\u0627\u0644\u0642\u0633\u0645 \u0627\u0644\u062E\u0627\u0645\u0633 \xB7 \u0627\u0644\u062A\u0646\u0638\u064A\u0645 \u0627\u0644\u0628\u0646\u064A\u0648\u064A \u0644\u062C\u0632\u064A\u0626\u0629 ADN")), /* @__PURE__ */ React.createElement("h2", { className: "font-display text-2xl sm:text-3xl font-extrabold text-slate-900 text-balance" }, "\u0627\u0644\u0623\u0628\u0639\u0627\u062F \u0627\u0644\u0647\u0646\u062F\u0633\u064A\u0629 \u0648\u0627\u0644\u062A\u0646\u0638\u064A\u0645 \u0627\u0644\u0628\u0646\u064A\u0648\u064A \u0644\u0644\u0648\u0644\u0628 \u0627\u0644\u0645\u0632\u062F\u0648\u062C"), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-slate-600 text-base leading-relaxed" }, "\u062A\u0646\u062A\u0638\u0645 \u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0640 ", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr font-semibold" }, "ADN"), " \u0641\u064A \u0634\u0643\u0644 \u0633\u0644\u0633\u0644\u062A\u064A\u0646 \u0645\u062A\u0643\u0627\u0645\u0644\u062A\u064A\u0646 \u062A\u0644\u062A\u0641\u0627\u0646 \u062D\u0648\u0644 \u0645\u062D\u0648\u0631 \u0648\u0627\u062D\u062F \u0628\u0634\u0643\u0644 \u0644\u0648\u0644\u0628\u064A \u0645\u0646\u062A\u0638\u0645\u060C \u0648\u062A\u062A\u0645\u064A\u0632 \u0628\u0623\u0628\u0639\u0627\u062F \u062F\u0642\u064A\u0642\u0629 \u0648\u062B\u0627\u0628\u062A\u0629. \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u064A \u0642\u064A\u0627\u0633 \u0644\u0645\u0639\u0631\u0641\u0629 \u062F\u0644\u0627\u0644\u062A\u0647 \u0623\u0648 \u0639\u0631\u0636\u0647 \u0639\u0644\u0649 \u0627\u0644\u0645\u062C\u0633\u0645 \u062B\u0644\u0627\u062B\u064A \u0627\u0644\u0623\u0628\u0639\u0627\u062F.")), /* @__PURE__ */ React.createElement("div", { className: "mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch" }, /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-7 rounded-3xl bg-white border border-teal-200/80 p-6 shadow-sm flex flex-col justify-between" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 mb-4" }, /* @__PURE__ */ React.createElement("h3", { className: "font-display font-bold text-lg text-slate-900" }, "\u0645\u062E\u0637\u0637 \u0627\u0644\u0642\u064A\u0627\u0633\u0627\u062A \u0627\u0644\u0628\u0646\u064A\u0648\u064A\u0629 \u0644\u0644\u0640 ", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr" }, "ADN")), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => onJumpTo3D(selectedMeasurement.id),
+        className: "text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-1.5 rounded-xl transition-colors"
+      },
+      "\u0639\u0631\u0636 \u0647\u0630\u0627 \u0627\u0644\u0642\u064A\u0627\u0633 \u0639\u0644\u0649 \u0627\u0644\u0645\u062C\u0633\u0645 \u062B\u0644\u0627\u062B\u064A \u0627\u0644\u0623\u0628\u0639\u0627\u062F"
+    )), /* @__PURE__ */ React.createElement(
+      "svg",
+      {
+        viewBox: "0 0 600 320",
+        className: "w-full h-auto select-none",
+        role: "img",
+        "aria-label": "\u0625\u0646\u0641\u0648\u063A\u0631\u0627\u0641\u064A\u0643 \u0627\u0644\u0623\u0628\u0639\u0627\u062F \u0627\u0644\u0628\u0646\u064A\u0648\u064A\u0629 \u0644\u062C\u0632\u064A\u0626\u0629 ADN: \u0627\u0644\u0642\u0637\u0631 2 nm\u060C \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064A\u0646 \u0632\u0648\u062C\u064A\u0646 0.34 nm\u060C \u0648\u0637\u0648\u0644 \u062F\u0648\u0631\u0629 \u0643\u0627\u0645\u0644\u0629 3.4 nm \u062A\u062D\u062A\u0648\u064A \u0639\u0644\u0649 10 \u0623\u0632\u0648\u0627\u062C"
+      },
+      /* @__PURE__ */ React.createElement("rect", { x: "6", y: "6", width: "588", height: "308", rx: "22", fill: "#F8FBFF", stroke: "#E0F2FE", strokeWidth: "2" }),
+      /* @__PURE__ */ React.createElement("rect", { x: "170", y: "34", width: "16", height: "232", rx: "8", fill: "#93C5FD" }),
+      /* @__PURE__ */ React.createElement("rect", { x: "414", y: "34", width: "16", height: "232", rx: "8", fill: "#C4B5FD" }),
+      Array.from({ length: 10 }).map((_, idx) => {
+        const y = 46 + idx * 22;
+        const isStepHighlighted = selectedMeasurement.id === "step" && (idx === 3 || idx === 4);
+        const pairLabels = [
+          ["A", "T"],
+          ["G", "C"],
+          ["T", "A"],
+          ["C", "G"],
+          ["A", "T"],
+          ["G", "C"],
+          ["T", "A"],
+          ["C", "G"],
+          ["A", "T"],
+          ["G", "C"]
+        ];
+        const [lBase, rBase] = pairLabels[idx];
+        const leftIsPurine = lBase === "A" || lBase === "G";
+        const leftEnd = leftIsPurine ? 314 : 264;
+        const rightStart = leftIsPurine ? 336 : 286;
+        const gapCenter = (leftEnd + rightStart) / 2;
+        const leftColor = CANONICAL_DNA_COLORS.bases[lBase];
+        const rightColor = CANONICAL_DNA_COLORS.bases[rBase];
+        return /* @__PURE__ */ React.createElement("g", { key: idx }, /* @__PURE__ */ React.createElement(
+          "line",
+          {
+            x1: "186",
+            y1: y,
+            x2: leftEnd,
+            y2: y,
+            stroke: leftColor,
+            strokeWidth: isStepHighlighted ? 6.5 : 5,
+            strokeLinecap: "round"
+          }
+        ), /* @__PURE__ */ React.createElement(
+          "line",
+          {
+            x1: rightStart,
+            y1: y,
+            x2: "414",
+            y2: y,
+            stroke: rightColor,
+            strokeWidth: isStepHighlighted ? 6.5 : 5,
+            strokeLinecap: "round"
+          }
+        ), /* @__PURE__ */ React.createElement("circle", { cx: gapCenter - 5, cy: y, r: "2", fill: CANONICAL_DNA_COLORS.hydrogenBond }), /* @__PURE__ */ React.createElement("circle", { cx: gapCenter, cy: y, r: "2", fill: CANONICAL_DNA_COLORS.hydrogenBond }), /* @__PURE__ */ React.createElement("circle", { cx: gapCenter + 5, cy: y, r: "2", fill: CANONICAL_DNA_COLORS.hydrogenBond }), /* @__PURE__ */ React.createElement(
+          "text",
+          {
+            x: (186 + leftEnd) / 2,
+            y: y - 5,
+            textAnchor: "middle",
+            fill: "#0F172A",
+            fontSize: "9.5",
+            fontWeight: "800",
+            fontFamily: "IBM Plex Mono, monospace"
+          },
+          lBase
+        ), /* @__PURE__ */ React.createElement(
+          "text",
+          {
+            x: (rightStart + 414) / 2,
+            y: y - 5,
+            textAnchor: "middle",
+            fill: "#0F172A",
+            fontSize: "9.5",
+            fontWeight: "800",
+            fontFamily: "IBM Plex Mono, monospace"
+          },
+          rBase
+        ));
+      }),
+      /* @__PURE__ */ React.createElement(
+        "g",
+        {
+          className: "cursor-pointer",
+          onClick: () => onSelectMeasurement("turn-length")
+        },
+        /* @__PURE__ */ React.createElement("line", { x1: "468", y1: "46", x2: "468", y2: "244", stroke: "#0D9488", strokeWidth: "3" }),
+        /* @__PURE__ */ React.createElement("line", { x1: "454", y1: "46", x2: "468", y2: "46", stroke: "#0D9488", strokeWidth: "3" }),
+        /* @__PURE__ */ React.createElement("line", { x1: "454", y1: "244", x2: "468", y2: "244", stroke: "#0D9488", strokeWidth: "3" }),
+        /* @__PURE__ */ React.createElement("rect", { x: "478", y: "114", width: "104", height: "58", rx: "12", fill: selectedMeasurement.id === "turn-length" || selectedMeasurement.id === "turn-pairs" ? "#0D9488" : "#FFFFFF", stroke: "#0D9488", strokeWidth: "2" }),
+        /* @__PURE__ */ React.createElement(
+          "text",
+          {
+            x: "530",
+            y: "138",
+            textAnchor: "middle",
+            fill: selectedMeasurement.id === "turn-length" || selectedMeasurement.id === "turn-pairs" ? "#FFFFFF" : "#0F766E",
+            fontSize: "14",
+            fontWeight: "800",
+            fontFamily: "IBM Plex Mono, monospace"
+          },
+          "3.4 nm"
+        ),
+        /* @__PURE__ */ React.createElement(
+          "text",
+          {
+            x: "530",
+            y: "158",
+            textAnchor: "middle",
+            fill: selectedMeasurement.id === "turn-length" || selectedMeasurement.id === "turn-pairs" ? "#CCFBF1" : "#334155",
+            fontSize: "11",
+            fontWeight: "700",
+            fontFamily: "IBM Plex Sans Arabic, sans-serif"
+          },
+          "\u062F\u0648\u0631\u0629 \u0643\u0627\u0645\u0644\u0629 (10 \u0623\u0632\u0648\u0627\u062C)"
+        )
+      ),
+      /* @__PURE__ */ React.createElement(
+        "g",
+        {
+          className: "cursor-pointer",
+          onClick: () => onSelectMeasurement("step")
+        },
+        /* @__PURE__ */ React.createElement("line", { x1: "142", y1: "112", x2: "142", y2: "134", stroke: "#0284C7", strokeWidth: "3" }),
+        /* @__PURE__ */ React.createElement("line", { x1: "142", y1: "112", x2: "158", y2: "112", stroke: "#0284C7", strokeWidth: "3" }),
+        /* @__PURE__ */ React.createElement("line", { x1: "142", y1: "134", x2: "158", y2: "134", stroke: "#0284C7", strokeWidth: "3" }),
+        /* @__PURE__ */ React.createElement("rect", { x: "20", y: "96", width: "114", height: "54", rx: "12", fill: selectedMeasurement.id === "step" ? "#0284C7" : "#FFFFFF", stroke: "#0284C7", strokeWidth: "2" }),
+        /* @__PURE__ */ React.createElement(
+          "text",
+          {
+            x: "77",
+            y: "119",
+            textAnchor: "middle",
+            fill: selectedMeasurement.id === "step" ? "#FFFFFF" : "#0369A1",
+            fontSize: "14",
+            fontWeight: "800",
+            fontFamily: "IBM Plex Mono, monospace"
+          },
+          "0.34 nm"
+        ),
+        /* @__PURE__ */ React.createElement(
+          "text",
+          {
+            x: "77",
+            y: "138",
+            textAnchor: "middle",
+            fill: selectedMeasurement.id === "step" ? "#E0F2FE" : "#334155",
+            fontSize: "10.5",
+            fontWeight: "700",
+            fontFamily: "IBM Plex Sans Arabic, sans-serif"
+          },
+          "\u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064A\u0646 \u0632\u0648\u062C\u064A\u0646"
+        )
+      ),
+      /* @__PURE__ */ React.createElement(
+        "g",
+        {
+          className: "cursor-pointer",
+          onClick: () => onSelectMeasurement("diameter")
+        },
+        /* @__PURE__ */ React.createElement("line", { x1: "170", y1: "280", x2: "430", y2: "280", stroke: "#D97706", strokeWidth: "3" }),
+        /* @__PURE__ */ React.createElement("line", { x1: "170", y1: "270", x2: "170", y2: "290", stroke: "#D97706", strokeWidth: "3" }),
+        /* @__PURE__ */ React.createElement("line", { x1: "430", y1: "270", x2: "430", y2: "290", stroke: "#D97706", strokeWidth: "3" }),
+        /* @__PURE__ */ React.createElement("rect", { x: "240", y: "264", width: "120", height: "32", rx: "10", fill: selectedMeasurement.id === "diameter" ? "#D97706" : "#FFFBEB", stroke: "#D97706", strokeWidth: "2" }),
+        /* @__PURE__ */ React.createElement(
+          "text",
+          {
+            x: "300",
+            y: "285",
+            textAnchor: "middle",
+            fill: selectedMeasurement.id === "diameter" ? "#FFFFFF" : "#92400E",
+            fontSize: "13.5",
+            fontWeight: "800",
+            fontFamily: "IBM Plex Mono, monospace"
+          },
+          "\u0627\u0644\u0642\u0637\u0631: 2 nm"
+        )
+      )
+    ), /* @__PURE__ */ React.createElement("div", { className: "mt-4 rounded-2xl bg-sky-50/70 border border-sky-200 p-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-display font-bold text-slate-900 text-sm sm:text-base" }, selectedMeasurement.title), /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci font-extrabold text-sky-700 text-base" }, selectedMeasurement.value, " ", selectedMeasurement.unit)), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-700 mt-1.5 leading-relaxed" }, selectedMeasurement.meaning))), /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-5 rounded-3xl bg-gradient-to-br from-amber-50/85 via-white to-sky-50/60 border border-amber-200 p-6 shadow-sm flex flex-col justify-between" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-2 text-xs font-bold text-amber-800 mb-2" }, /* @__PURE__ */ React.createElement(Sparkles, { className: "w-4 h-4 text-amber-600" }), /* @__PURE__ */ React.createElement("span", null, "\u0645\u0631\u062C\u0639 \u0633\u0631\u064A\u0639 \u0644\u0644\u062D\u0641\u0638")), /* @__PURE__ */ React.createElement("h3", { className: "font-display text-2xl font-extrabold text-slate-900" }, "\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0631\u0642\u0645\u064A\u0629 \u0645\u0647\u0645\u0629"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mt-1.5" }, "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u064A \u0642\u064A\u0645\u0629 \u0631\u0642\u0645\u064A\u0629 \u0644\u0627\u0633\u062A\u0639\u0631\u0627\u0636 \u062F\u0644\u0627\u0644\u062A\u0647\u0627 \u0627\u0644\u0647\u0646\u062F\u0633\u064A\u0629 \u062F\u0627\u062E\u0644 \u062C\u0632\u064A\u0626\u0629 \u0627\u0644\u0640 ", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr" }, "ADN"), ":"), /* @__PURE__ */ React.createElement("div", { className: "mt-5 grid grid-cols-1 gap-3" }, STRUCTURAL_MEASUREMENTS.map((item) => {
+      const isActive = selectedMeasurement.id === item.id;
+      return /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: item.id,
+          type: "button",
+          onClick: () => onSelectMeasurement(item.id),
+          className: `text-start rounded-2xl p-4 bg-white border transition-all flex items-center justify-between gap-4 ${isActive ? "border-amber-400 shadow-md ring-2 ring-amber-100" : "border-amber-100 hover:border-amber-300"}`
+        },
+        /* @__PURE__ */ React.createElement("span", { className: "text-sm font-semibold text-slate-800 leading-snug" }, item.title),
+        /* @__PURE__ */ React.createElement(
+          "span",
+          {
+            className: "font-mono-sci text-lg font-extrabold px-3 py-1 rounded-xl shrink-0",
+            style: {
+              backgroundColor: `${item.accentHex}18`,
+              color: item.accentHex
+            }
+          },
+          item.value,
+          " ",
+          /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold" }, item.id === "turn-pairs" ? "\u0623\u0632\u0648\u0627\u062C" : item.unit)
+        )
+      );
+    }))), /* @__PURE__ */ React.createElement("div", { className: "mt-5 pt-4 border-t border-amber-200/70 text-xs text-slate-700 leading-relaxed" }, "\u062E\u0644\u0627\u0635\u0629: \u062A\u062A\u0643\u0648\u0646 \u062C\u0632\u064A\u0626\u0629 ", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr font-semibold" }, "ADN"), " \u0645\u0646 \u0633\u0644\u0633\u0644\u062A\u064A\u0646 \u0645\u062A\u0643\u0627\u0645\u0644\u062A\u064A\u0646 \u0645\u0631\u062A\u0628\u0637\u062A\u064A\u0646 \u0628\u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629\u060C \u0648\u0643\u0644 \u062F\u0648\u0631\u0629 \u0643\u0627\u0645\u0644\u0629 (", /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci" }, "3.4 nm"), ") \u062A\u0636\u0645 ", /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci" }, "10"), " \u0623\u0632\u0648\u0627\u062C \u062A\u0641\u0635\u0644 \u0628\u064A\u0646 \u0643\u0644 \u0632\u0648\u062C\u064A\u0646 \u0645\u0646\u0647\u0627 \u0645\u0633\u0627\u0641\u0629", " ", /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci" }, "0.34 nm"), " \u0648\u0628\u0642\u0637\u0631 \u062B\u0627\u0628\u062A \u064A\u0633\u0627\u0648\u064A", " ", /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci" }, "2 nm"), ".")))), /* @__PURE__ */ React.createElement("div", { className: "pt-8 border-t border-slate-200/70" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl" }, /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-2 text-xs font-semibold text-violet-700 mb-2" }, /* @__PURE__ */ React.createElement(Scale, { className: "w-4 h-4" }), /* @__PURE__ */ React.createElement("span", null, "\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u062A\u0643\u0627\u0645\u0644 \u0648\u0627\u0644\u062E\u0635\u0627\u0626\u0635")), /* @__PURE__ */ React.createElement("h3", { className: "font-display text-2xl sm:text-3xl font-extrabold text-slate-900" }, "\u0645\u0628\u062F\u0623 \u0627\u0644\u062A\u0643\u0627\u0645\u0644 \u0628\u064A\u0646 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629"), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-slate-600 text-base leading-relaxed" }, "\u0641\u064A \u0643\u0644 \u062C\u0632\u064A\u0626\u0629 ", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr" }, "ADN"), " \u0645\u0632\u062F\u0648\u062C\u0629 \u0627\u0644\u0633\u0644\u0627\u0633\u0644\u060C \u064A\u0631\u062A\u0628\u0637 \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr font-semibold" }, "A"), ") \u0628\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr font-semibold" }, "T"), ") \u0648\u064A\u0631\u062A\u0628\u0637 \u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr font-semibold" }, "C"), ") \u0628\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr font-semibold" }, "G"), ")\u060C \u0648\u0647\u0648 \u0645\u0627 \u064A\u0641\u0633\u0631 \u0627\u0644\u0639\u0644\u0627\u0642\u0627\u062A \u0627\u0644\u0631\u064A\u0627\u0636\u064A\u0629 \u0627\u0644\u062B\u0627\u0628\u062A\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629:")), /* @__PURE__ */ React.createElement("div", { className: "mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4" }, /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl bg-white border border-slate-200 p-5 text-center shadow-sm" }, /* @__PURE__ */ React.createElement("p", { className: "font-mono-sci text-2xl sm:text-3xl font-extrabold text-slate-700" }, /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.A } }, "A"), " +", " ", /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.G } }, "G"), " =", " ", /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.T } }, "T"), " +", " ", /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.C } }, "C")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mt-2" }, "\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 \u064A\u0633\u0627\u0648\u064A \u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629")), /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl bg-white border border-slate-200 p-5 text-center shadow-sm" }, /* @__PURE__ */ React.createElement("p", { className: "font-mono-sci text-2xl sm:text-3xl font-extrabold text-slate-700" }, /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.A } }, "A"), " /", " ", /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.T } }, "T"), " = 1"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mt-2" }, "\u0639\u062F\u062F \u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 \u064A\u0633\u0627\u0648\u064A \u062F\u0627\u0626\u0645\u0627\u064B \u0639\u062F\u062F \u0642\u0648\u0627\u0639\u062F \u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646")), /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl bg-white border border-slate-200 p-5 text-center shadow-sm" }, /* @__PURE__ */ React.createElement("p", { className: "font-mono-sci text-2xl sm:text-3xl font-extrabold text-slate-700" }, /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.C } }, "C"), " /", " ", /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.G } }, "G"), " = 1"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mt-2" }, "\u0639\u062F\u062F \u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 \u064A\u0633\u0627\u0648\u064A \u062F\u0627\u0626\u0645\u0627\u064B \u0639\u062F\u062F \u0642\u0648\u0627\u0639\u062F \u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646"))), /* @__PURE__ */ React.createElement("div", { className: "mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch" }, /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-5 rounded-3xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { className: "font-display font-bold text-lg text-slate-900" }, "\u0627\u0633\u062A\u0643\u0634\u0641 \u0623\u0632\u0648\u0627\u062C \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0645\u062A\u0643\u0627\u0645\u0644\u0629"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-1" }, "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u062D\u062F \u0627\u0644\u0632\u0648\u062C\u064A\u0646 \u0644\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0639\u0644\u0627\u0642\u0629 \u0627\u0644\u0628\u0646\u064A\u0648\u064A\u0629 \u0628\u064A\u0646\u0647\u0645\u0627"), /* @__PURE__ */ React.createElement("div", { className: "mt-4 grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setSelectedPair("AT"),
+        className: `rounded-2xl p-4 border text-center transition-all ${selectedPair === "AT" ? "bg-white border-slate-900 ring-2 ring-slate-200 shadow-sm" : "bg-slate-50 border-slate-200 hover:bg-white"}`
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci text-xl font-extrabold text-slate-700" }, /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.A } }, "A"), " =", " ", /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.T } }, "T")),
+      /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-700 mt-1" }, "\u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 \u0645\u0639 \u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646")
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setSelectedPair("CG"),
+        className: `rounded-2xl p-4 border text-center transition-all ${selectedPair === "CG" ? "bg-white border-slate-900 ring-2 ring-slate-200 shadow-sm" : "bg-slate-50 border-slate-200 hover:bg-white"}`
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci text-xl font-extrabold text-slate-700" }, /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.C } }, "C"), " =", " ", /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.G } }, "G")),
+      /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-700 mt-1" }, "\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 \u0645\u0639 \u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646")
+    )), /* @__PURE__ */ React.createElement("div", { className: "mt-5 rounded-2xl bg-[#f8fbff] border border-slate-200 p-5" }, selectedPair === "AT" ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-3 w-full" }, /* @__PURE__ */ React.createElement("div", { className: "px-4 py-3 rounded-xl bg-emerald-100 border border-emerald-300 text-center" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci font-extrabold text-lg text-emerald-900" }, "A"), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-semibold text-emerald-800" }, "\u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (\u062D\u0644\u0642\u062A\u0627\u0646)")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-1 px-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-semibold text-slate-500" }, "\u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629"), /* @__PURE__ */ React.createElement("div", { className: "w-12 border-t-2 border-dashed border-slate-400" })), /* @__PURE__ */ React.createElement("div", { className: "px-4 py-3 rounded-xl bg-pink-100 border border-pink-300 text-center" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci font-extrabold text-lg text-pink-900" }, "T"), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-semibold text-pink-800" }, "\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (\u062D\u0644\u0642\u0629)"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 mt-3 text-center leading-relaxed" }, "\u064A\u0631\u062A\u0628\u0637 \u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (\u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u062A\u064A\u0646) \u0628\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (\u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629) \u0628\u0648\u0627\u0633\u0637\u0629 \u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629.")) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-3 w-full" }, /* @__PURE__ */ React.createElement("div", { className: "px-4 py-3 rounded-xl bg-cyan-100 border border-cyan-300 text-center" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci font-extrabold text-lg text-cyan-900" }, "C"), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-semibold text-cyan-800" }, "\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (\u062D\u0644\u0642\u0629)")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-1 px-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-semibold text-slate-500" }, "\u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629"), /* @__PURE__ */ React.createElement("div", { className: "w-12 border-t-2 border-dashed border-slate-400" })), /* @__PURE__ */ React.createElement("div", { className: "px-4 py-3 rounded-xl bg-amber-100 border border-amber-300 text-center" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci font-extrabold text-lg text-amber-900" }, "G"), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-semibold text-amber-800" }, "\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (\u062D\u0644\u0642\u062A\u0627\u0646)"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 mt-3 text-center leading-relaxed" }, "\u064A\u0631\u062A\u0628\u0637 \u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (\u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0631\u064A\u0645\u064A\u062F\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u0629 \u0648\u0627\u062D\u062F\u0629) \u0628\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (\u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0648\u0631\u064A\u0646\u064A\u0629 \u0630\u0627\u062A \u062D\u0644\u0642\u062A\u064A\u0646) \u0628\u0648\u0627\u0633\u0637\u0629 \u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629."))))), /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Calculator, { className: "w-4 h-4 text-sky-600" }), /* @__PURE__ */ React.createElement("h4", { className: "font-display font-bold text-lg text-slate-900" }, "\u0645\u062E\u062A\u0628\u0631 \u0627\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u0642\u0648\u0627\u0639\u062F \u0627\u0644\u062A\u0643\u0627\u0645\u0644")), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-500" }, "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u064A \u0642\u0627\u0639\u062F\u0629 \u0641\u064A \u0627\u0644\u0633\u0644\u0633\u0644\u0629 (1) \u0644\u062A\u063A\u064A\u064A\u0631\u0647\u0627 \u0648\u0645\u0634\u0627\u0647\u062F\u0629 \u0627\u0644\u062A\u0643\u0627\u0645\u0644")), /* @__PURE__ */ React.createElement("div", { className: "mt-5 rounded-2xl bg-slate-50 border border-slate-200/80 p-4 overflow-x-auto" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-[420px] space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "w-24 text-xs font-bold text-slate-700 shrink-0" }, "\u0627\u0644\u0633\u0644\u0633\u0644\u0629 1 (\u0627\u0636\u063A\u0637):"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-6 gap-2 flex-1" }, strand.map((b, idx) => {
+      const st = BASE_BADGE_STYLES[b];
+      return /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: idx,
+          type: "button",
+          onClick: () => cycleBaseAt(idx),
+          "aria-label": `\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0631\u0642\u0645 ${idx + 1} \u0627\u0644\u062D\u0627\u0644\u064A\u0629 ${b}`,
+          className: `py-2 px-2 rounded-xl border ${st.bgClass} ${st.borderClass} ${st.textClass} font-mono-sci font-extrabold text-base hover:scale-105 transition-transform`
+        },
+        b
+      );
+    }))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "w-24 text-xs text-slate-400 shrink-0" }, "\u0631\u0648\u0627\u0628\u0637 \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629:"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-6 gap-2 flex-1 text-center font-mono-sci text-slate-400 text-xs" }, strand.map((_, idx) => /* @__PURE__ */ React.createElement("span", { key: idx }, "\u2506\u2506")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "w-24 text-xs font-bold text-slate-700 shrink-0" }, "\u0627\u0644\u0633\u0644\u0633\u0644\u0629 2 (\u0627\u0644\u0645\u062A\u0643\u0627\u0645\u0644\u0629):"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-6 gap-2 flex-1" }, strand.map((b, idx) => {
+      const comp = getComplementaryBase(b);
+      const st = BASE_BADGE_STYLES[comp];
+      return /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          key: idx,
+          className: `py-2 px-2 rounded-xl border text-center ${st.bgClass} ${st.borderClass} ${st.textClass} font-mono-sci font-extrabold text-base`
+        },
+        comp
+      );
+    })))))), /* @__PURE__ */ React.createElement("div", { className: "mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "rounded-xl bg-slate-50 border border-slate-200 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-700" }, "\u0639\u062F\u062F ", /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci font-extrabold", style: { color: CANONICAL_DNA_COLORS.bases.A } }, "A"), " / \u0639\u062F\u062F", " ", /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci font-extrabold", style: { color: CANONICAL_DNA_COLORS.bases.T } }, "T")), /* @__PURE__ */ React.createElement("p", { className: "font-mono-sci font-bold text-slate-900 mt-1" }, counts.A, " / ", counts.T, " ", /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, "(", report.ratioAT !== null ? `= ${report.ratioAT}` : "\u2014", ")"))), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl bg-slate-50 border border-slate-200 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-700" }, "\u0639\u062F\u062F ", /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci font-extrabold", style: { color: CANONICAL_DNA_COLORS.bases.C } }, "C"), " / \u0639\u062F\u062F", " ", /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci font-extrabold", style: { color: CANONICAL_DNA_COLORS.bases.G } }, "G")), /* @__PURE__ */ React.createElement("p", { className: "font-mono-sci font-bold text-slate-900 mt-1" }, counts.C, " / ", counts.G, " ", /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, "(", report.ratioCG !== null ? `= ${report.ratioCG}` : "\u2014", ")"))), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl bg-slate-50 border border-slate-200 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-700 font-mono-sci" }, /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.A } }, "A"), " +", " ", /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.G } }, "G")), /* @__PURE__ */ React.createElement("p", { className: "font-mono-sci font-bold text-slate-900 mt-1" }, report.purines)), /* @__PURE__ */ React.createElement("div", { className: "rounded-xl bg-slate-50 border border-slate-200 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-700 font-mono-sci" }, /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.T } }, "T"), " +", " ", /* @__PURE__ */ React.createElement("span", { style: { color: CANONICAL_DNA_COLORS.bases.C } }, "C")), /* @__PURE__ */ React.createElement("p", { className: "font-mono-sci font-bold text-slate-900 mt-1" }, report.pyrimidines))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex items-center gap-2 text-xs font-semibold text-slate-700" }, /* @__PURE__ */ React.createElement(CheckCircle2, { className: "w-4 h-4 shrink-0 text-emerald-600" }), /* @__PURE__ */ React.createElement("span", null, "\u0645\u062D\u0642\u0642\u0629: A + G = T + C (", report.purines, " = ", report.pyrimidines, ") \u062F\u0627\u0626\u0645\u0627\u064B \u0645\u0647\u0645\u0627 \u062A\u063A\u064A\u0631 \u062A\u062A\u0627\u0628\u0639 \u0627\u0644\u0642\u0648\u0627\u0639\u062F."))))))
+  );
+}
+export {
+  OrganizationAndComplementaritySection
+};
+function App() {
+  const [activeSectionId, setActiveSectionId] = useState("hero");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeMeasurementId, setActiveMeasurementId] = useState("turn-length");
+  useEffect(() => {
+    const sections = NAV_SECTIONS.map((s) => document.getElementById(s.id)).filter(
+      Boolean
+    );
+    if (sections.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0 && visible[0].target.id) {
+          setActiveSectionId(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-20% 0px -55% 0px",
+        threshold: [0.05, 0.25, 0.5]
+      }
+    );
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, []);
+  const scrollToSection = (id) => {
+    setMobileMenuOpen(false);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+  const handleJumpTo3DMeasurement = (id) => {
+    setActiveMeasurementId(id);
+    scrollToSection("dna-3d");
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "min-h-screen bg-white text-slate-900 flex flex-col" }, /* @__PURE__ */ React.createElement("header", { className: "sticky top-0 z-40 glass-light border-b border-sky-100/90" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4" }, /* @__PURE__ */ React.createElement(
+    "a",
+    {
+      href: "#hero",
+      onClick: (e) => {
+        e.preventDefault();
+        scrollToSection("hero");
+      },
+      className: "inline-flex items-center gap-2 font-display font-extrabold text-lg text-slate-900 whitespace-nowrap shrink-0"
+    },
+    /* @__PURE__ */ React.createElement("span", { className: "w-8 h-8 rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 text-white flex items-center justify-center shadow-xs" }, /* @__PURE__ */ React.createElement(Dna, { className: "w-4 h-4" })),
+    /* @__PURE__ */ React.createElement("span", null, "\u0628\u0646\u064A\u0629 \u0627\u0644\u0640 ", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr text-sky-700" }, "ADN"))
+  ), /* @__PURE__ */ React.createElement(
+    "nav",
+    {
+      "aria-label": "\u0627\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u0631\u0626\u064A\u0633\u064A \u0628\u064A\u0646 \u0623\u0642\u0633\u0627\u0645 \u0627\u0644\u062F\u0631\u0633",
+      className: "hidden xl:flex items-center gap-1"
+    },
+    NAV_SECTIONS.map((item) => {
+      const isActive = activeSectionId === item.id;
+      return /* @__PURE__ */ React.createElement(
+        "a",
+        {
+          key: item.id,
+          href: `#${item.id}`,
+          onClick: (e) => {
+            e.preventDefault();
+            scrollToSection(item.id);
+          },
+          "aria-current": isActive ? "location" : void 0,
+          className: `px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${isActive ? "bg-sky-50 text-sky-700 border border-sky-200" : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"}`
+        },
+        item.label
+      );
+    })
+  ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 shrink-0" }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      onClick: () => scrollToSection("dna-3d"),
+      className: "hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 transition-colors whitespace-nowrap shrink-0"
+    },
+    /* @__PURE__ */ React.createElement(Box, { className: "w-3.5 h-3.5" }),
+    /* @__PURE__ */ React.createElement("span", null, "\u0627\u0644\u0645\u062C\u0633\u0645 3D")
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      onClick: () => setMobileMenuOpen((prev) => !prev),
+      "aria-expanded": mobileMenuOpen,
+      "aria-label": mobileMenuOpen ? "\u0625\u063A\u0644\u0627\u0642 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0646\u0642\u0644" : "\u0641\u062A\u062D \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0646\u0642\u0644",
+      className: "xl:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50"
+    },
+    mobileMenuOpen ? /* @__PURE__ */ React.createElement(X, { className: "w-5 h-5" }) : /* @__PURE__ */ React.createElement(Menu, { className: "w-5 h-5" })
+  ))), mobileMenuOpen && /* @__PURE__ */ React.createElement(
+    "nav",
+    {
+      "aria-label": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u0633\u0631\u064A\u0639",
+      className: "xl:hidden bg-white border-t border-sky-100 px-4 py-3 grid grid-cols-2 sm:grid-cols-4 gap-2 shadow-sm"
+    },
+    NAV_SECTIONS.map((item) => {
+      const isActive = activeSectionId === item.id;
+      return /* @__PURE__ */ React.createElement(
+        "a",
+        {
+          key: item.id,
+          href: `#${item.id}`,
+          onClick: (e) => {
+            e.preventDefault();
+            scrollToSection(item.id);
+          },
+          className: `px-3 py-2 rounded-xl text-xs font-semibold text-center transition-colors ${isActive ? "bg-sky-50 text-sky-700 border border-sky-200" : "bg-slate-50 text-slate-700 hover:bg-slate-100"}`
+        },
+        item.label
+      );
+    })
+  )), /* @__PURE__ */ React.createElement("main", { className: "flex-1" }, /* @__PURE__ */ React.createElement(
+    "section",
+    {
+      id: "hero",
+      className: "relative overflow-hidden bg-molecular-grid pt-6 pb-14 sm:pt-10 sm:pb-16"
+    },
+    /* @__PURE__ */ React.createElement(
+      "svg",
+      {
+        "aria-hidden": "true",
+        className: "pointer-events-none absolute top-10 left-8 w-44 h-44 text-sky-200/45",
+        viewBox: "0 0 180 180",
+        fill: "none"
+      },
+      /* @__PURE__ */ React.createElement("circle", { cx: "90", cy: "40", r: "14", stroke: "currentColor", strokeWidth: "2" }),
+      /* @__PURE__ */ React.createElement("circle", { cx: "140", cy: "95", r: "10", stroke: "currentColor", strokeWidth: "2" }),
+      /* @__PURE__ */ React.createElement("circle", { cx: "48", cy: "115", r: "12", stroke: "currentColor", strokeWidth: "2" }),
+      /* @__PURE__ */ React.createElement("line", { x1: "90", y1: "54", x2: "132", y2: "88", stroke: "currentColor", strokeWidth: "1.5" }),
+      /* @__PURE__ */ React.createElement("line", { x1: "82", y1: "52", x2: "54", y2: "104", stroke: "currentColor", strokeWidth: "1.5" }),
+      /* @__PURE__ */ React.createElement("line", { x1: "60", y1: "115", x2: "130", y2: "98", stroke: "currentColor", strokeWidth: "1.5" })
+    ),
+    /* @__PURE__ */ React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-center mb-8" }, /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-2.5 px-5 py-2 rounded-2xl bg-gradient-to-l from-sky-50 via-white to-teal-50 border border-sky-200/80 shadow-xs" }, /* @__PURE__ */ React.createElement(BookOpen, { className: "w-4 h-4 text-sky-600 shrink-0" }), /* @__PURE__ */ React.createElement("span", { className: "font-display font-bold text-sm sm:text-base text-sky-900" }, PROJECT_META.courseLabel))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center" }, /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-6 text-center lg:text-start" }, /* @__PURE__ */ React.createElement("h1", { className: "font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-slate-900 leading-tight text-balance" }, "\u0628\u0646\u064A\u0629 \u0627\u0644\u0640", " ", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr bg-gradient-to-l from-sky-600 via-teal-600 to-violet-600 bg-clip-text text-transparent" }, "ADN")), /* @__PURE__ */ React.createElement("p", { className: "mt-4 text-lg sm:text-xl text-slate-700 leading-relaxed max-w-2xl mx-auto lg:mx-0" }, PROJECT_META.subtitle), /* @__PURE__ */ React.createElement("div", { className: "mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-3.5" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => scrollToSection("chemical-composition"),
+        className: "inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-l from-sky-600 to-teal-600 text-white font-display font-bold text-sm sm:text-base shadow-sm hover:from-sky-700 hover:to-teal-700 transition-all whitespace-nowrap"
+      },
+      /* @__PURE__ */ React.createElement("span", null, "\u0627\u0628\u062F\u0623 \u0631\u062D\u0644\u0629 \u0627\u0644\u0627\u0633\u062A\u0643\u0634\u0627\u0641"),
+      /* @__PURE__ */ React.createElement(ArrowDown, { className: "w-4 h-4" })
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => scrollToSection("dna-3d"),
+        className: "inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-sky-800 border border-sky-200 font-display font-bold text-sm sm:text-base shadow-xs hover:bg-sky-50 hover:border-sky-300 transition-all whitespace-nowrap"
+      },
+      /* @__PURE__ */ React.createElement(Box, { className: "w-4 h-4 text-teal-600" }),
+      /* @__PURE__ */ React.createElement("span", null, "\u0627\u0633\u062A\u0643\u0634\u0641 \u0627\u0644\u0645\u062C\u0633\u0645 \u062B\u0644\u0627\u062B\u064A \u0627\u0644\u0623\u0628\u0639\u0627\u062F")
+    )), /* @__PURE__ */ React.createElement("div", { className: "mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs font-semibold text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(
+      "span",
+      {
+        className: "w-2.5 h-2.5 rounded-full",
+        style: { backgroundColor: CANONICAL_DNA_COLORS.bases.A },
+        "aria-hidden": "true"
+      }
+    ), /* @__PURE__ */ React.createElement("span", null, "\u0627\u0644\u0623\u062F\u064A\u0646\u064A\u0646 (A)")), /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(
+      "span",
+      {
+        className: "w-2.5 h-2.5 rounded-full",
+        style: { backgroundColor: CANONICAL_DNA_COLORS.bases.T },
+        "aria-hidden": "true"
+      }
+    ), /* @__PURE__ */ React.createElement("span", null, "\u0627\u0644\u062A\u0627\u064A\u0645\u064A\u0646 (T)")), /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(
+      "span",
+      {
+        className: "w-2.5 h-2.5 rounded-full",
+        style: { backgroundColor: CANONICAL_DNA_COLORS.bases.C },
+        "aria-hidden": "true"
+      }
+    ), /* @__PURE__ */ React.createElement("span", null, "\u0627\u0644\u0633\u064A\u062A\u0648\u0632\u064A\u0646 (C)")), /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(
+      "span",
+      {
+        className: "w-2.5 h-2.5 rounded-full",
+        style: { backgroundColor: CANONICAL_DNA_COLORS.bases.G },
+        "aria-hidden": "true"
+      }
+    ), /* @__PURE__ */ React.createElement("span", null, "\u0627\u0644\u063A\u0648\u0627\u0646\u064A\u0646 (G)")))), /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-6" }, /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement(HeroDnaCanvas, null), /* @__PURE__ */ React.createElement("p", { className: "text-center text-xs font-medium text-slate-500 mt-2.5" }, "\u0646\u0645\u0648\u0630\u062C \u062B\u0644\u0627\u062B\u064A \u0627\u0644\u0623\u0628\u0639\u0627\u062F \u0644\u0644\u0648\u0644\u0628 \u0627\u0644\u0645\u0632\u062F\u0648\u062C ", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr" }, "ADN"), " (\u0633\u0644\u0633\u0644\u062A\u0627\u0646 \u0645\u062A\u0643\u0627\u0645\u0644\u062A\u0627\u0646)")))), /* @__PURE__ */ React.createElement("div", { className: "mt-10 rounded-3xl glass-light border border-sky-200/80 shadow-sm p-6 sm:p-8" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 rounded-2xl bg-violet-50 border border-violet-200 flex items-center justify-center text-violet-700 shrink-0" }, /* @__PURE__ */ React.createElement(Users, { className: "w-5 h-5" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "font-display font-extrabold text-xl text-slate-900" }, PROJECT_META.preparedByTitle), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500" }, "\u0641\u0631\u064A\u0642 \u0627\u0644\u0639\u0645\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-700" }, /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(GraduationCap, { className: "w-4 h-4 text-sky-600 shrink-0" }), /* @__PURE__ */ React.createElement("span", { className: "text-slate-500" }, "\u0627\u0644\u0642\u0633\u0645:"), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-900" }, PROJECT_META.className)), /* @__PURE__ */ React.createElement("span", { className: "text-slate-300 hidden sm:inline", "aria-hidden": "true" }, "|"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-slate-500" }, "\u0627\u0644\u0645\u0624\u0633\u0633\u0629: "), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-900" }, PROJECT_META.schoolName)), /* @__PURE__ */ React.createElement("span", { className: "text-slate-300 hidden sm:inline", "aria-hidden": "true" }, "|"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-slate-500" }, "\u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u062F\u0631\u0627\u0633\u064A\u0629: "), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-teal-700 tabular-nums" }, PROJECT_META.academicYear)))), /* @__PURE__ */ React.createElement("div", { className: "mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" }, PROJECT_META.teamMembers.map((memberName, idx) => {
+      const accents = [
+        "from-sky-50 to-white border-sky-200 text-sky-900",
+        "from-teal-50 to-white border-teal-200 text-teal-900",
+        "from-violet-50 to-white border-violet-200 text-violet-900",
+        "from-emerald-50 to-white border-emerald-200 text-emerald-900",
+        "from-amber-50 to-white border-amber-200 text-amber-900"
+      ];
+      return /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          key: memberName,
+          className: `rounded-2xl bg-gradient-to-br ${accents[idx % accents.length]} border px-4 py-3.5 flex items-center gap-3`
+        },
+        /* @__PURE__ */ React.createElement("span", { className: "font-mono-sci text-xs font-bold w-7 h-7 rounded-xl bg-white border border-slate-200/80 text-slate-700 flex items-center justify-center shrink-0" }, "0", idx + 1),
+        /* @__PURE__ */ React.createElement("span", { className: "font-display font-bold text-base leading-snug" }, memberName)
+      );
+    }))))
+  ), /* @__PURE__ */ React.createElement(ChemicalAndBasesSection, null), /* @__PURE__ */ React.createElement(NucleotidesSection, null), /* @__PURE__ */ React.createElement(
+    "section",
+    {
+      id: "dna-3d",
+      className: "scroll-mt-20 py-16 sm:py-20 bg-white border-t border-slate-100"
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mb-8" }, /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-2 text-xs font-semibold text-sky-700 mb-2" }, /* @__PURE__ */ React.createElement(Box, { className: "w-4 h-4" }), /* @__PURE__ */ React.createElement("span", null, "\u0627\u0644\u0642\u0633\u0645 \u0627\u0644\u0631\u0627\u0628\u0639 \xB7 \u0627\u0644\u0645\u062C\u0633\u0645 \u0627\u0644\u062A\u0641\u0627\u0639\u0644\u064A \u062B\u0644\u0627\u062B\u064A \u0627\u0644\u0623\u0628\u0639\u0627\u062F")), /* @__PURE__ */ React.createElement("h2", { className: "font-display text-2xl sm:text-3xl font-extrabold text-slate-900 text-balance" }, "\u0627\u0633\u062A\u0643\u0634\u0641 \u0627\u0644\u0628\u0646\u064A\u0629 \u062B\u0644\u0627\u062B\u064A\u0629 \u0627\u0644\u0623\u0628\u0639\u0627\u062F \u0644\u062C\u0632\u064A\u0626\u0629 ", /* @__PURE__ */ React.createElement("span", { className: "sci-ltr" }, "ADN")), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-slate-600 text-base leading-relaxed" }, "\u0642\u0645 \u0628\u062A\u062F\u0648\u064A\u0631 \u0627\u0644\u0644\u0648\u0644\u0628 \u0627\u0644\u0645\u0632\u062F\u0648\u062C \u0628\u0627\u0644\u0645\u0627\u0648\u0633 \u0623\u0648 \u0627\u0644\u0644\u0645\u0633\u060C \u0648\u0642\u0631\u0651\u0628 \u0627\u0644\u0635\u0648\u0631\u0629 \u0623\u0648 \u062D\u0631\u0651\u0643\u0647\u0627\u060C \u0648\u0627\u0633\u062A\u0639\u0645\u0644 \u062E\u0627\u0635\u064A\u0629 ", /* @__PURE__ */ React.createElement("strong", null, "\u0627\u0644\u062A\u0641\u0643\u064A\u0643 (Exploded View)"), " \u0644\u0641\u062D\u0635 \u0627\u0644\u0633\u0644\u0633\u0644\u062A\u064A\u0646 \u0627\u0644\u0645\u062A\u0642\u0627\u0628\u0644\u062A\u064A\u0646\u060C \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0622\u0632\u0648\u062A\u064A\u0629 \u0627\u0644\u0623\u0631\u0628\u0639\u060C \u0627\u0644\u0631\u0648\u0627\u0628\u0637 \u0627\u0644\u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646\u064A\u0629\u060C \u0648\u0627\u0644\u0642\u064A\u0627\u0633\u0627\u062A \u0627\u0644\u0647\u0646\u062F\u0633\u064A\u0629.")), /* @__PURE__ */ React.createElement(
+      DnaExplorer3D,
+      {
+        activeMeasurementId,
+        onSelectMeasurement: setActiveMeasurementId
+      }
+    ))
+  ), /* @__PURE__ */ React.createElement(
+    OrganizationAndComplementaritySection,
+    {
+      activeMeasurementId,
+      onSelectMeasurement: setActiveMeasurementId,
+      onJumpTo3D: handleJumpTo3DMeasurement
+    }
+  )), /* @__PURE__ */ React.createElement("footer", { className: "bg-slate-50 border-t border-slate-200/80 py-8" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-start" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "font-display font-bold text-slate-900 text-sm sm:text-base" }, PROJECT_META.footerCredit), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-1" }, PROJECT_META.schoolName, " \xB7 ", PROJECT_META.courseLabel)), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      onClick: () => scrollToSection("hero"),
+      className: "px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition-colors"
+    },
+    "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0623\u0639\u0644\u0649"
+  ))));
+}
+export {
+  App as default
+};
+createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(App, null));
+    </script>
+  </body>
+</html>
